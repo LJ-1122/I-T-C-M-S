@@ -1,0 +1,204 @@
+
+# Internal Telecom Contractor Management System (ITCMS)
+
+ITCMS is a multi-tenant SaaS platform designed to help telecommunications contracting companies manage their operations, work orders, field technicians, and operational follow-up through a centralized system.
+
+The platform is being developed with a focus on operational control, role-based access, data isolation, and maintainable architecture.
+
+## Project Status
+
+Under active development.
+
+## Core Objectives
+
+- Manage multiple telecommunications contracting companies.
+- Organize and track work orders.
+- Assign and monitor field technicians.
+- Support operational follow-up and work review.
+- Provide company-level administration and access control.
+- Maintain data isolation between companies.
+
+## User Roles
+
+The initial company-level roles are:
+
+| Role | Responsibility |
+|---|---|
+| Company Admin | Manages company settings, users, and administrative operations. |
+| Follow-up | Supervises operations, assigns technicians, reviews submitted work, and manages follow-up. |
+| Technician | Performs assigned field work and submits completion details. |
+
+Platform-level administration is planned separately from company-level accounts.
+
+## Technology Stack
+
+### Backend
+- PHP
+- Laravel 13
+- Inertia.js
+
+### Frontend
+- Vue 3
+- TypeScript
+- Tailwind CSS
+
+### Database
+- MariaDB
+
+### Development and Quality Tools
+- Vite
+- Composer
+- npm
+- Laravel Pint
+- PHPStan
+- PHPUnit
+
+## Architecture
+
+ITCMS follows a multi-tenant architecture.
+
+Each company has its own tenant context, and each company user belongs to one company.
+
+Company-level roles and permissions control access to operational functionality.
+
+The application is structured around Laravel's application, configuration, database, routing, and testing conventions.
+
+## Requirements
+
+- PHP version compatible with `composer.json`
+- Composer
+- Node.js and npm
+- MariaDB or a compatible MySQL database
+- XAMPP or another suitable local PHP development environment
+
+## Local Development Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/LJ-1122/I-T-C-M-S.git
+cd I-T-C-M-S
+```
+
+### 2. Install PHP dependencies
+
+```bash
+composer install
+```
+
+### 3. Configure environment
+
+Copy `.env.example` to `.env`:
+
+```bash
+copy .env.example .env
+```
+
+Configure the local database connection in `.env`.
+
+Do not commit `.env` or expose its credentials.
+
+### 4. Generate the application key
+
+```bash
+php artisan key:generate
+```
+
+### 5. Prepare the database
+
+Create the project database using MariaDB.
+
+After reviewing the database configuration and migration files, run:
+
+```bash
+php artisan migrate
+```
+
+### 6. Install frontend dependencies
+
+```bash
+npm install
+```
+
+### 7. Start development
+
+```bash
+npm run dev
+```
+
+For Laravel development services, use:
+
+```bash
+composer run dev
+```
+
+## Available Commands
+
+### Frontend
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the frontend development environment. |
+| `npm run build` | Build frontend assets. |
+| `npm run check` | Run frontend code checks. |
+| `npm run types:check` | Check TypeScript types. |
+
+### Backend
+
+| Command | Description |
+|---|---|
+| `composer run dev` | Start Laravel development services. |
+| `composer run lint` | Format PHP code using Pint. |
+| `composer run lint:check` | Check PHP formatting. |
+| `composer run types:check` | Run PHPStan analysis. |
+| `composer run test` | Run backend quality checks and tests. |
+| `php artisan test` | Run PHPUnit tests. |
+
+### Combined Checks
+
+```bash
+composer run ci:check
+```
+
+Runs the configured frontend checks, type checks, and backend test workflow.
+
+## Project Structure
+
+```text
+I-T-C-M-S/
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+├── public/
+├── resources/
+├── routes/
+├── storage/
+├── tests/
+├── .github/
+├── artisan
+├── composer.json
+├── package.json
+├── phpunit.xml
+└── vite.config.ts
+```
+
+## Security Principles
+
+- Tenant data isolation.
+- Role-based access control.
+- Secure environment configuration.
+- Server-side validation and authorization.
+- Controlled access to company resources.
+
+## Development Guidelines
+
+- Keep business logic maintainable and organized.
+- Follow Laravel and Vue conventions.
+- Validate changes before committing.
+- Avoid committing generated files, dependencies, or secrets.
+- Review database changes before applying migrations.
+
+## License
+
+License and distribution terms have not yet been finalized.
