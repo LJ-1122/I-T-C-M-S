@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +15,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $systemRoles = [
+            'company_admin' => 'Company Admin',
+            'follow_up' => 'Follow-up',
+            'technician' => 'Technician',
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ($systemRoles as $name => $displayName) {
+            Role::updateOrCreate(
+                ['name' => $name],
+                ['display_name' => $displayName, 'is_system' => true],
+            );
+        }
     }
 }
