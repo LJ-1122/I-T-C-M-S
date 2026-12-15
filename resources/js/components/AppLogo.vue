@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
-const name = usePage().props.name;
+const { t } = useI18n();
 </script>
 
 <template>
     <div
-        class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"
+        class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs"
     >
-        <AppLogoIcon class="size-5 fill-current text-white dark:text-black" />
+        <AppLogoIcon class="size-4.5 fill-current" />
     </div>
-    <div class="ml-1 grid flex-1 text-left text-sm">
-        <span class="mb-0.5 truncate leading-tight font-semibold">{{
-            name
+    <div class="ms-1 grid flex-1 text-start text-sm">
+        <span class="truncate leading-tight font-semibold tracking-tight">{{
+            t('common.appName')
         }}</span>
+        <span
+            class="truncate text-[11px] leading-tight text-muted-foreground"
+            >{{ t('landing.brandTagline') }}</span
+        >
     </div>
 </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
+import { ConfigProvider } from 'reka-ui';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { useLocale } from '@/composables/useLocale';
 import type { AppVariant } from '@/types';
 
 type Props = {
@@ -12,13 +14,19 @@ withDefaults(defineProps<Props>(), {
 });
 
 const isOpen = usePage().props.sidebarOpen;
+const { dir } = useLocale();
 </script>
 
 <template>
-    <div v-if="variant === 'header'" class="flex min-h-screen w-full flex-col">
-        <slot />
-    </div>
-    <SidebarProvider v-else :default-open="isOpen">
-        <slot />
-    </SidebarProvider>
+    <ConfigProvider :dir="dir">
+        <div
+            v-if="variant === 'header'"
+            class="flex min-h-screen w-full flex-col"
+        >
+            <slot />
+        </div>
+        <SidebarProvider v-else :default-open="isOpen">
+            <slot />
+        </SidebarProvider>
+    </ConfigProvider>
 </template>

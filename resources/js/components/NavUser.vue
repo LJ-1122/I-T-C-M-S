@@ -15,10 +15,34 @@ import {
 } from '@/components/ui/sidebar';
 import UserInfo from '@/components/UserInfo.vue';
 import UserMenuContent from '@/components/UserMenuContent.vue';
+import { useLocale } from '@/composables/useLocale';
+import { useWorkspaceNavigation } from '@/composables/useWorkspaceNavigation';
+import { DEMO_PERSONAS, pickText } from '@/data/itcmsDemo';
+import type { User } from '@/types';
 
 const page = usePage();
-const user = computed(() => page.props.auth.user);
 const { isMobile, state } = useSidebar();
+const { isRtl, locale } = useLocale();
+const { activeRole } = useWorkspaceNavigation();
+
+const isAuthenticated = computed(() => Boolean(page.props.auth?.user));
+
+const displayUser = computed<User>(() => {
+    if (page.props.auth?.user) {
+        return page.props.auth.user;
+    }
+
+    const persona = DEMO_PERSONAS[activeRole.value];
+
+    return {
+        id: 0,
+        name: pickText(persona.name, locale.value),
+        email: persona.email,
+        email_verified_at: null,
+        created_at: '',
+        updated_at: '',
+    };
+});
 </script>
 
 <template>
@@ -31,8 +55,8 @@ const { isMobile, state } = useSidebar();
                         class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                         data-test="sidebar-menu-button"
                     >
-                        <UserInfo :user="user" />
-                        <ChevronsUpDown class="ml-auto size-4" />
+                        <UserInfo :user="displayUser" />
+                        <ChevronsUpDown class="ms-auto size-4" />
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -41,13 +65,18 @@ const { isMobile, state } = useSidebar();
                         isMobile
                             ? 'bottom'
                             : state === 'collapsed'
-                              ? 'left'
+                              ? isRtl
+                                  ? 'left'
+                                  : 'right'
                               : 'bottom'
                     "
                     align="end"
                     :side-offset="4"
                 >
-                    <UserMenuContent :user="user" />
+                    <UserMenuContent
+                        :user="displayUser"
+                        :is-demo="!isAuthenticated"
+                    />
                 </DropdownMenuContent>
             </DropdownMenu>
         </SidebarMenuItem>
