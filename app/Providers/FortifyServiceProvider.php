@@ -10,6 +10,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -35,6 +36,9 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+        /* @chisel-registration */
+        $this->throttleRegistration();
+        /* @end-chisel-registration */
     }
 
     /**
@@ -100,6 +104,12 @@ class FortifyServiceProvider extends ServiceProvider
         });
         /* @end-chisel-2fa */
 
+        /* @chisel-registration */
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+        /* @end-chisel-registration */
+
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
@@ -114,4 +124,28 @@ class FortifyServiceProvider extends ServiceProvider
         });
         /* @end-chisel-passkeys */
     }
+
+    /* @chisel-registration */
+    /**
+     * Throttle registration submissions.
+     *
+     * Fortify registers POST /register with no limiter setting, so the throttle
+     * is attached to its existing route instead of redefining the route. Name
+     * lookups are refreshed first because Fortify names its routes after adding
+     * them. The guard keeps the throttle from being added twice when routes
+     * come from the route cache.
+     */
+    private function throttleRegistration(): void
+    {
+        $this->app->booted(function (): void {
+            $routes = Route::getRoutes();
+            $routes->refreshNameLookups();
+            $route = $routes->getByName('register.store');
+
+            if ($route !== null && ! in_array('throttle:register', $route->middleware(), true)) {
+                $route->middleware('throttle:register');
+            }
+        });
+    }
+    /* @end-chisel-registration */
 }
