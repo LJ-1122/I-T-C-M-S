@@ -22,7 +22,8 @@ const ar: MessageSchema = {
         demoNoticeTitle: 'وضع المعاينة المحلية للواجهة',
         demoNoticeDescription:
             'التعديلات في هذه الجلسة تحدث حالة المعاينة المحلية فقط ولا يتم حفظها في قاعدة البيانات بعد.',
-        demoActionToast: 'تم تحديث المعاينة محلياً (لم يتم الحفظ في قاعدة البيانات)',
+        demoActionToast:
+            'تم تحديث المعاينة محلياً (لم يتم الحفظ في قاعدة البيانات)',
         languages: {
             en: 'English',
             ar: 'العربية',
@@ -363,8 +364,7 @@ const ar: MessageSchema = {
             searchPlaceholder: 'ابحث بالاسم أو الدور أو البريد...',
             statusFilter: 'تصفية بالحالة',
             dialogTitle: 'إضافة موظف جديد',
-            dialogDescription:
-                'إضافة عضو فريق جديد إلى سجل المعاينة المحلية.',
+            dialogDescription: 'إضافة عضو فريق جديد إلى سجل المعاينة المحلية.',
             columns: {
                 employee: 'الموظف',
                 role: 'الدور والقسم',
@@ -573,8 +573,7 @@ const ar: MessageSchema = {
             testReadingPlaceholder: 'مثال: متوسط الفقد 0.04 dB / VSWR 1.15',
             photosCountLabel: 'عدد صور إثبات الموقع المرفقة',
             notesLabel: 'ملخص التسليم والملاحظات',
-            notesPlaceholder:
-                'لخّص الأعمال المنجزة وأكد نظافة وإغلاق الموقع...',
+            notesPlaceholder: 'لخّص الأعمال المنجزة وأكد نظافة وإغلاق الموقع...',
             confirmSafety:
                 'أؤكد الالتزام الكامل بجميع اشتراطات السلامة المهنية وإجراءات العزل.',
             submitButton: 'إرسال حزمة التسليم',

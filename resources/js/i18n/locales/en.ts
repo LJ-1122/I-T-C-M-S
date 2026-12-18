@@ -49,12 +49,14 @@ const en = {
         company_admin: {
             name: 'Company Admin',
             short: 'Admin',
-            description: 'Organization governance, staff, work orders & reports',
+            description:
+                'Organization governance, staff, work orders & reports',
         },
         follow_up: {
             name: 'Follow-up Desk',
             short: 'Follow-up',
-            description: 'Dispatch coordination, technician monitoring & approvals',
+            description:
+                'Dispatch coordination, technician monitoring & approvals',
         },
         technician: {
             name: 'Technician',
@@ -259,7 +261,8 @@ const en = {
     },
     auth: {
         backToLanding: 'Back to ITCMS Overview',
-        previewRolesCta: 'Or preview interactive role dashboards without signing in',
+        previewRolesCta:
+            'Or preview interactive role dashboards without signing in',
         login: {
             metaTitle: 'Sign in',
             title: 'Sign in to ITCMS',

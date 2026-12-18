@@ -93,7 +93,10 @@ export const DEMO_EMPLOYEES: EmployeeRecord[] = [
         id: 'EMP-101',
         name: { en: 'Tariq Al-Mansoor', ar: 'طارق المنصور' },
         roleTitle: { en: 'Company Administrator', ar: 'مدير حساب الشركة' },
-        department: { en: 'Executive Operations', ar: 'إدارة العمليات التنفيذية' },
+        department: {
+            en: 'Executive Operations',
+            ar: 'إدارة العمليات التنفيذية',
+        },
         email: 't.almansoor@horizon-telecom.demo',
         phone: '+966 50 411 2201',
         region: { en: 'Central Zone', ar: 'المنطقة الوسطى' },
@@ -104,8 +107,14 @@ export const DEMO_EMPLOYEES: EmployeeRecord[] = [
     {
         id: 'EMP-102',
         name: { en: 'Laila Al-Harbi', ar: 'ليلى الحربي' },
-        roleTitle: { en: 'Follow-up Coordinator', ar: 'منسقة المتابعة والاعتماد' },
-        department: { en: 'SLA & Dispatch Control', ar: 'مراقبة التوجيه ومستوى الخدمة' },
+        roleTitle: {
+            en: 'Follow-up Coordinator',
+            ar: 'منسقة المتابعة والاعتماد',
+        },
+        department: {
+            en: 'SLA & Dispatch Control',
+            ar: 'مراقبة التوجيه ومستوى الخدمة',
+        },
         email: 'l.alharbi@horizon-telecom.demo',
         phone: '+966 55 832 4910',
         region: { en: 'Central & North', ar: 'الوسطى والشمالية' },
@@ -129,7 +138,10 @@ export const DEMO_EMPLOYEES: EmployeeRecord[] = [
         id: 'EMP-104',
         name: { en: 'Omar Al-Zahrani', ar: 'عمر الزهراني' },
         roleTitle: { en: 'Senior Fiber Technician', ar: 'فني ألياف ضوئية أول' },
-        department: { en: 'Field Optical Rollout', ar: 'فرق تنفيذ الألياف الضوئية' },
+        department: {
+            en: 'Field Optical Rollout',
+            ar: 'فرق تنفيذ الألياف الضوئية',
+        },
         email: 'o.alzahrani@horizon-telecom.demo',
         phone: '+966 56 204 8815',
         region: { en: 'Central Zone', ar: 'المنطقة الوسطى' },
@@ -140,7 +152,10 @@ export const DEMO_EMPLOYEES: EmployeeRecord[] = [
     {
         id: 'EMP-105',
         name: { en: 'Nasser Al-Otaibi', ar: 'ناصر العتيبي' },
-        roleTitle: { en: 'RF Rigging Specialist', ar: 'أخصائي أبراج وترددات لاسلكية' },
+        roleTitle: {
+            en: 'RF Rigging Specialist',
+            ar: 'أخصائي أبراج وترددات لاسلكية',
+        },
         department: { en: 'RAN Deployment', ar: 'نشر الشبكات اللاسلكية' },
         email: 'n.alotaibi@horizon-telecom.demo',
         phone: '+966 53 771 3904',
@@ -153,7 +168,10 @@ export const DEMO_EMPLOYEES: EmployeeRecord[] = [
         id: 'EMP-106',
         name: { en: 'Sara Al-Dosari', ar: 'سارة الدوسري' },
         roleTitle: { en: 'Power Systems Engineer', ar: 'مهندسة أنظمة الطاقة' },
-        department: { en: 'Site Power & Cooling', ar: 'الطاقة والتبريد للمواقع' },
+        department: {
+            en: 'Site Power & Cooling',
+            ar: 'الطاقة والتبريد للمواقع',
+        },
         email: 's.aldosari@horizon-telecom.demo',
         phone: '+966 50 918 6540',
         region: { en: 'Central Zone', ar: 'المنطقة الوسطى' },
@@ -167,7 +185,10 @@ export const DEMO_TECHNICIANS: TechnicianRecord[] = [
     {
         id: 'TECH-01',
         name: { en: 'Omar Al-Zahrani', ar: 'عمر الزهراني' },
-        specialty: { en: 'FTTH & Metro Fiber Splicing', ar: 'لحام واختبار الألياف الضوئية' },
+        specialty: {
+            en: 'FTTH & Metro Fiber Splicing',
+            ar: 'لحام واختبار الألياف الضوئية',
+        },
         region: { en: 'Riyadh North — Zone B', ar: 'شمال الرياض — المنطقة ب' },
         phone: '+966 56 204 8815',
         availability: 'on_site',
@@ -179,8 +200,14 @@ export const DEMO_TECHNICIANS: TechnicianRecord[] = [
     {
         id: 'TECH-02',
         name: { en: 'Khalid Al-Shammari', ar: 'خالد الشمري' },
-        specialty: { en: '5G Macro RAN & Antenna Alignment', ar: 'تركيب ومعايرة أبراج 5G' },
-        region: { en: 'Riyadh Central — Sector 14', ar: 'وسط الرياض — القطاع 14' },
+        specialty: {
+            en: '5G Macro RAN & Antenna Alignment',
+            ar: 'تركيب ومعايرة أبراج 5G',
+        },
+        region: {
+            en: 'Riyadh Central — Sector 14',
+            ar: 'وسط الرياض — القطاع 14',
+        },
         phone: '+966 55 112 3490',
         availability: 'dispatched',
         safetyCertified: true,
@@ -191,8 +218,14 @@ export const DEMO_TECHNICIANS: TechnicianRecord[] = [
     {
         id: 'TECH-03',
         name: { en: 'Mahmoud Al-Ghamdi', ar: 'محمود الغامدي' },
-        specialty: { en: 'DC Rectifiers & Hybrid Power', ar: 'مقومات التيار وأنظمة الطاقة' },
-        region: { en: 'Eastern Hub — Dammam 07', ar: 'المحور الشرقي — الدمام 07' },
+        specialty: {
+            en: 'DC Rectifiers & Hybrid Power',
+            ar: 'مقومات التيار وأنظمة الطاقة',
+        },
+        region: {
+            en: 'Eastern Hub — Dammam 07',
+            ar: 'المحور الشرقي — الدمام 07',
+        },
         phone: '+966 50 644 1928',
         availability: 'available',
         safetyCertified: true,
@@ -203,7 +236,10 @@ export const DEMO_TECHNICIANS: TechnicianRecord[] = [
     {
         id: 'TECH-04',
         name: { en: 'Nasser Al-Otaibi', ar: 'ناصر العتيبي' },
-        specialty: { en: 'Tower Civil & Grounding Audit', ar: 'الأعمال المدنية والتأريض للأبراج' },
+        specialty: {
+            en: 'Tower Civil & Grounding Audit',
+            ar: 'الأعمال المدنية والتأريض للأبراج',
+        },
         region: { en: 'Eastern Zone — Jubail', ar: 'المنطقة الشرقية — الجبيل' },
         phone: '+966 53 771 3904',
         availability: 'off_duty',
@@ -215,8 +251,14 @@ export const DEMO_TECHNICIANS: TechnicianRecord[] = [
     {
         id: 'TECH-05',
         name: { en: 'Yasser Al-Mutairi', ar: 'ياسر المطيري' },
-        specialty: { en: 'Microwave Backhaul & E-Band', ar: 'وصلات الميكروويف والنقل الخلفي' },
-        region: { en: 'Central Corridor — Zone A', ar: 'الممر الأوسط — المنطقة أ' },
+        specialty: {
+            en: 'Microwave Backhaul & E-Band',
+            ar: 'وصلات الميكروويف والنقل الخلفي',
+        },
+        region: {
+            en: 'Central Corridor — Zone A',
+            ar: 'الممر الأوسط — المنطقة أ',
+        },
         phone: '+966 54 902 7133',
         availability: 'on_site',
         safetyCertified: true,
@@ -256,17 +298,26 @@ export const DEMO_WORK_ORDERS: WorkOrderRecord[] = [
         checklist: [
             {
                 id: 'chk-1',
-                label: { en: 'Site access permit & LOTO verified', ar: 'التحقق من تصريح الدخول وإجراءات العزل' },
+                label: {
+                    en: 'Site access permit & LOTO verified',
+                    ar: 'التحقق من تصريح الدخول وإجراءات العزل',
+                },
                 completed: true,
             },
             {
                 id: 'chk-2',
-                label: { en: '48-core fusion splice tray sealed', ar: 'إغلاق علبة لحام 48 نواة وعزلها' },
+                label: {
+                    en: '48-core fusion splice tray sealed',
+                    ar: 'إغلاق علبة لحام 48 نواة وعزلها',
+                },
                 completed: true,
             },
             {
                 id: 'chk-3',
-                label: { en: 'Bidirectional OTDR trace attached', ar: 'إرفاق تقارير الفحص الضوئي بالاتجاهين' },
+                label: {
+                    en: 'Bidirectional OTDR trace attached',
+                    ar: 'إرفاق تقارير الفحص الضوئي بالاتجاهين',
+                },
                 completed: true,
             },
         ],
@@ -305,17 +356,26 @@ export const DEMO_WORK_ORDERS: WorkOrderRecord[] = [
         checklist: [
             {
                 id: 'chk-4',
-                label: { en: 'Working-at-height harness & rescue kit check', ar: 'فحص معدات السلامة للعمل على الارتفاعات' },
+                label: {
+                    en: 'Working-at-height harness & rescue kit check',
+                    ar: 'فحص معدات السلامة للعمل على الارتفاعات',
+                },
                 completed: true,
             },
             {
                 id: 'chk-5',
-                label: { en: 'Mount 64T64R AAU & weatherproof connectors', ar: 'تركيب وحدة الهوائي وعزل الموصلات' },
+                label: {
+                    en: 'Mount 64T64R AAU & weatherproof connectors',
+                    ar: 'تركيب وحدة الهوائي وعزل الموصلات',
+                },
                 completed: true,
             },
             {
                 id: 'chk-6',
-                label: { en: 'VSWR sweep & NOC integration sign-off', ar: 'فحص الموجة الواقفة واعتماد مركز الشبكة' },
+                label: {
+                    en: 'VSWR sweep & NOC integration sign-off',
+                    ar: 'فحص الموجة الواقفة واعتماد مركز الشبكة',
+                },
                 completed: false,
             },
         ],
@@ -348,18 +408,27 @@ export const DEMO_WORK_ORDERS: WorkOrderRecord[] = [
         progress: 20,
         dueDate: '2026-12-19',
         assignedTechnicianId: 'TECH-03',
-        assignedTechnicianName: { en: 'Mahmoud Al-Ghamdi', ar: 'محمود الغامدي' },
+        assignedTechnicianName: {
+            en: 'Mahmoud Al-Ghamdi',
+            ar: 'محمود الغامدي',
+        },
         supervisorName: { en: 'Laila Al-Harbi', ar: 'ليلى الحربي' },
         slaHoursRemaining: 42,
         checklist: [
             {
                 id: 'chk-7',
-                label: { en: 'Thermal imaging scan of rectifier busbars', ar: 'مسح حراري لقضبان التوزيع الكهربائية' },
+                label: {
+                    en: 'Thermal imaging scan of rectifier busbars',
+                    ar: 'مسح حراري لقضبان التوزيع الكهربائية',
+                },
                 completed: true,
             },
             {
                 id: 'chk-8',
-                label: { en: 'Battery discharge 15-min load test', ar: 'اختبار تفريغ البطارية لمدة 15 دقيقة' },
+                label: {
+                    en: 'Battery discharge 15-min load test',
+                    ar: 'اختبار تفريغ البطارية لمدة 15 دقيقة',
+                },
                 completed: false,
             },
         ],
@@ -398,12 +467,18 @@ export const DEMO_WORK_ORDERS: WorkOrderRecord[] = [
         checklist: [
             {
                 id: 'chk-9',
-                label: { en: 'Re-align azimuth & elevation bolts', ar: 'إعادة ضبط زوايا السمت والارتفاع' },
+                label: {
+                    en: 'Re-align azimuth & elevation bolts',
+                    ar: 'إعادة ضبط زوايا السمت والارتفاع',
+                },
                 completed: true,
             },
             {
                 id: 'chk-10',
-                label: { en: 'Upload clear torque-seal close-up photo', ar: 'إرفاق صورة واضحة لختم عزم البراغي' },
+                label: {
+                    en: 'Upload clear torque-seal close-up photo',
+                    ar: 'إرفاق صورة واضحة لختم عزم البراغي',
+                },
                 completed: false,
             },
         ],
@@ -442,12 +517,18 @@ export const DEMO_WORK_ORDERS: WorkOrderRecord[] = [
         checklist: [
             {
                 id: 'chk-11',
-                label: { en: 'Earth resistance reading <= 1.4 Ohms', ar: 'قراءة مقاومة التأريض أقل من 1.4 أوم' },
+                label: {
+                    en: 'Earth resistance reading <= 1.4 Ohms',
+                    ar: 'قراءة مقاومة التأريض أقل من 1.4 أوم',
+                },
                 completed: true,
             },
             {
                 id: 'chk-12',
-                label: { en: 'Inspection pit cover sealed', ar: 'إغلاق وتثبيت غطاء بئر التأريض' },
+                label: {
+                    en: 'Inspection pit cover sealed',
+                    ar: 'إغلاق وتثبيت غطاء بئر التأريض',
+                },
                 completed: true,
             },
         ],
@@ -486,12 +567,18 @@ export const DEMO_WORK_ORDERS: WorkOrderRecord[] = [
         checklist: [
             {
                 id: 'chk-13',
-                label: { en: 'Laser port mapping verified', ar: 'التحقق من تطابق ترقيم المنافذ' },
+                label: {
+                    en: 'Laser port mapping verified',
+                    ar: 'التحقق من تطابق ترقيم المنافذ',
+                },
                 completed: true,
             },
             {
                 id: 'chk-14',
-                label: { en: 'Weatherproof gasket & lock checked', ar: 'فحص إحكام القفل وعازل الرطوبة' },
+                label: {
+                    en: 'Weatherproof gasket & lock checked',
+                    ar: 'فحص إحكام القفل وعازل الرطوبة',
+                },
                 completed: true,
             },
         ],
@@ -515,7 +602,10 @@ export const DEMO_PENDING_APPROVALS: PendingApprovalItem[] = [
         siteCode: 'SITE-RYD-B19',
         submittedAt: { en: '25 mins ago', ar: 'منذ 25 دقيقة' },
         evidencePhotos: 6,
-        testReading: { en: 'Avg loss 0.04 dB (Pass)', ar: 'متوسط الفقد 0.04 dB (مطابق)' },
+        testReading: {
+            en: 'Avg loss 0.04 dB (Pass)',
+            ar: 'متوسط الفقد 0.04 dB (مطابق)',
+        },
         checklistScore: '3 / 3',
         status: 'pending',
     },
@@ -530,7 +620,10 @@ export const DEMO_PENDING_APPROVALS: PendingApprovalItem[] = [
         siteCode: 'IBS-RYD-054',
         submittedAt: { en: '2 hours ago', ar: 'منذ ساعتين' },
         evidencePhotos: 8,
-        testReading: { en: 'Throughput 1.42 Gbps (Pass)', ar: 'سرعة النقل 1.42 جيجابت (مطابق)' },
+        testReading: {
+            en: 'Throughput 1.42 Gbps (Pass)',
+            ar: 'سرعة النقل 1.42 جيجابت (مطابق)',
+        },
         checklistScore: '5 / 5',
         status: 'pending',
     },
@@ -545,7 +638,10 @@ export const DEMO_PENDING_APPROVALS: PendingApprovalItem[] = [
         siteCode: 'HUB-DMM-003',
         submittedAt: { en: '5 hours ago', ar: 'منذ 5 ساعات' },
         evidencePhotos: 4,
-        testReading: { en: 'Transfer 8.2s / 72% Load', ar: 'التحويل 8.2 ث / حمل 72%' },
+        testReading: {
+            en: 'Transfer 8.2s / 72% Load',
+            ar: 'التحويل 8.2 ث / حمل 72%',
+        },
         checklistScore: '4 / 4',
         status: 'pending',
     },

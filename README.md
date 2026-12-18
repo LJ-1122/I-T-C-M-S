@@ -1,4 +1,3 @@
-
 # Internal Telecom Contractor Management System (ITCMS)
 
 ITCMS is a multi-tenant SaaS platform designed to help telecommunications contracting companies manage their operations, work orders, field technicians, and operational follow-up through a centralized system.
@@ -22,30 +21,34 @@ Under active development.
 
 The initial company-level roles are:
 
-| Role | Responsibility |
-|---|---|
-| Company Admin | Manages company settings, users, and administrative operations. |
-| Follow-up | Supervises operations, assigns technicians, reviews submitted work, and manages follow-up. |
-| Technician | Performs assigned field work and submits completion details. |
+| Role          | Responsibility                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Company Admin | Manages company settings, users, and administrative operations.                            |
+| Follow-up     | Supervises operations, assigns technicians, reviews submitted work, and manages follow-up. |
+| Technician    | Performs assigned field work and submits completion details.                               |
 
 Platform-level administration is planned separately from company-level accounts.
 
 ## Technology Stack
 
 ### Backend
+
 - PHP
 - Laravel 13
 - Inertia.js
 
 ### Frontend
+
 - Vue 3
 - TypeScript
 - Tailwind CSS
 
 ### Database
+
 - MariaDB
 
 ### Development and Quality Tools
+
 - Vite
 - Composer
 - npm
@@ -136,23 +139,23 @@ composer run dev
 
 ### Frontend
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the frontend development environment. |
-| `npm run build` | Build frontend assets. |
-| `npm run check` | Run frontend code checks. |
-| `npm run types:check` | Check TypeScript types. |
+| Command               | Description                                 |
+| --------------------- | ------------------------------------------- |
+| `npm run dev`         | Start the frontend development environment. |
+| `npm run build`       | Build frontend assets.                      |
+| `npm run check`       | Run frontend code checks.                   |
+| `npm run types:check` | Check TypeScript types.                     |
 
 ### Backend
 
-| Command | Description |
-|---|---|
-| `composer run dev` | Start Laravel development services. |
-| `composer run lint` | Format PHP code using Pint. |
-| `composer run lint:check` | Check PHP formatting. |
-| `composer run types:check` | Run PHPStan analysis. |
-| `composer run test` | Run backend quality checks and tests. |
-| `php artisan test` | Run PHPUnit tests. |
+| Command                    | Description                           |
+| -------------------------- | ------------------------------------- |
+| `composer run dev`         | Start Laravel development services.   |
+| `composer run lint`        | Format PHP code using Pint.           |
+| `composer run lint:check`  | Check PHP formatting.                 |
+| `composer run types:check` | Run PHPStan analysis.                 |
+| `composer run test`        | Run backend quality checks and tests. |
+| `php artisan test`         | Run PHPUnit tests.                    |
 
 ### Combined Checks
 

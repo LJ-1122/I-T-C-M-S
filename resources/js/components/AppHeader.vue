@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import {
-    Building2,
-    ClipboardCheck,
-    Globe,
-    Menu,
-    Wrench,
-} from '@lucide/vue';
+import { Building2, ClipboardCheck, Globe, Menu, Wrench } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppLogo from '@/components/AppLogo.vue';

@@ -55,7 +55,10 @@ const activeLabel = computed(() => t(`appearance.${appearance.value}`));
                 data-test="theme-switcher-trigger"
                 class="h-8 gap-1.5 px-2.5 text-xs font-medium"
             >
-                <component :is="activeIcon" class="size-3.5 shrink-0 opacity-80" />
+                <component
+                    :is="activeIcon"
+                    class="size-3.5 shrink-0 opacity-80"
+                />
                 <span v-if="!props.compact" class="hidden sm:inline">{{
                     activeLabel
                 }}</span>
