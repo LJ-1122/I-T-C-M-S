@@ -1,0 +1,34 @@
+name: Bug report
+description: Report something that does not work as expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead. Do not include passwords, invitation codes or customer data.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as ...
+        2. Open ...
+        3. Click ...
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: User role
+      options:
+        - Company Admin
+        - Follow-up
+        - Technician
+        - Not signed in
+  - type: textarea
+    id: details
+    attributes:
+      label: Screenshots or logs
