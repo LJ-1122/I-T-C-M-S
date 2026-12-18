@@ -1,5 +1,7 @@
 # Internal Telecom Contractor Management System (ITCMS)
 
+[![tests](https://github.com/LJ-1122/I-T-C-M-S/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LJ-1122/I-T-C-M-S/actions/workflows/tests.yml)
+
 ITCMS is a multi-tenant SaaS platform designed to help telecommunications contracting companies manage their operations, work orders, field technicians, and operational follow-up through a centralized system.
 
 The platform is being developed with a focus on operational control, role-based access, data isolation, and maintainable architecture.
@@ -68,7 +70,7 @@ The application is structured around Laravel's application, configuration, datab
 
 ## Requirements
 
-- PHP version compatible with `composer.json`
+- PHP 8.4.1 or later
 - Composer
 - Node.js and npm
 - MariaDB or a compatible MySQL database
@@ -115,7 +117,10 @@ After reviewing the database configuration and migration files, run:
 
 ```bash
 php artisan migrate
+php artisan db:seed
 ```
+
+The seeder creates the system roles. Registration does not work without them.
 
 ### 6. Install frontend dependencies
 
@@ -134,6 +139,16 @@ For Laravel development services, use:
 ```bash
 composer run dev
 ```
+
+### 8. Register a company
+
+Registration requires a single-use invitation code. Issue one with a future expiry date:
+
+```bash
+php artisan company-invitations:issue --expires="2027-01-31T23:59:00+03:00" --issued-by="Your name"
+```
+
+The code is shown only once. Enter it on the registration page.
 
 ## Available Commands
 
@@ -195,6 +210,8 @@ I-T-C-M-S/
 - Controlled access to company resources.
 
 ## Development Guidelines
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch, commit and pull request workflow.
 
 - Keep business logic maintainable and organized.
 - Follow Laravel and Vue conventions.
