@@ -49,12 +49,14 @@ const en = {
         company_admin: {
             name: 'Company Admin',
             short: 'Admin',
-            description: 'Organization governance, staff, work orders & reports',
+            description:
+                'Organization governance, staff, work orders & reports',
         },
         follow_up: {
             name: 'Follow-up Desk',
             short: 'Follow-up',
-            description: 'Dispatch coordination, technician monitoring & approvals',
+            description:
+                'Dispatch coordination, technician monitoring & approvals',
         },
         technician: {
             name: 'Technician',
@@ -259,7 +261,8 @@ const en = {
     },
     auth: {
         backToLanding: 'Back to ITCMS Overview',
-        previewRolesCta: 'Or preview interactive role dashboards without signing in',
+        previewRolesCta:
+            'Or preview interactive role dashboards without signing in',
         login: {
             metaTitle: 'Sign in',
             title: 'Sign in to ITCMS',
@@ -282,39 +285,30 @@ const en = {
             metaTitle: 'Company Registration',
             title: 'Register Contractor Company',
             description:
-                'Submit your telecom contracting company profile and create the primary Company Admin account.',
+                'Registration is by invitation only. Create your company and its first Company Admin account.',
+            optional: 'optional',
+            invitationCodeLabel: 'Invitation Code',
+            invitationCodePlaceholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
+            invitationCodeHint:
+                'Enter the invitation code you received from the ITCMS team.',
             companySectionTitle: 'Company Information',
-            adminSectionTitle: 'Primary Company Admin Account',
             companyNameLabel: 'Company Name',
             companyNamePlaceholder: 'e.g. Horizon Telecom Contracting Co.',
-            registrationNumberLabel: 'Commercial Registration (CR)',
-            registrationNumberPlaceholder: 'CR-1010XXXXXX',
-            specialtyLabel: 'Primary Telecom Scope',
-            specialtyOptions: {
-                fiber: 'Fiber Optics & FTTH Rollout',
-                ran: '5G / RAN & Microwave',
-                power: 'Site Power & Hybrid Systems',
-                multi: 'Full Turnkey Telecom Infrastructure',
-            },
-            regionLabel: 'Operating Region',
-            regionOptions: {
-                central: 'Central Zone',
-                eastern: 'Eastern Zone',
-                western: 'Western Zone',
-                national: 'National Coverage',
-            },
-            phoneLabel: 'Operations Phone',
-            phonePlaceholder: '+966 11 XXX XXXX',
+            legalNameLabel: 'Legal Company Name',
+            legalNamePlaceholder: 'As shown on the commercial registration',
+            companyEmailLabel: 'Company Email',
+            companyEmailPlaceholder: 'info@company.com',
+            companyPhoneLabel: 'Company Phone',
+            companyPhonePlaceholder: '+966 11 XXX XXXX',
+            adminSectionTitle: 'Company Admin Account',
             adminNameLabel: 'Administrator Full Name',
             adminNamePlaceholder: 'Full name of authorized admin',
-            emailLabel: 'Corporate Email Address',
+            emailLabel: 'Administrator Email',
             emailPlaceholder: 'admin@company.com',
             passwordLabel: 'Password',
             passwordPlaceholder: 'Create a strong password',
             confirmPasswordLabel: 'Confirm Password',
             confirmPasswordPlaceholder: 'Re-enter password',
-            termsNote:
-                'Account creation uses standard authentication while company onboarding details are prepared for compliance review.',
             submit: 'Register Company & Admin Account',
             alreadyRegistered: 'Already registered with ITCMS?',
             loginLink: 'Sign in instead',

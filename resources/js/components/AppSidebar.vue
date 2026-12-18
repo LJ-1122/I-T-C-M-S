@@ -55,7 +55,8 @@ const roleNavItems = computed<NavItem[]>(() => [
         title: t('roles.company_admin.name'),
         href: roleHref('company_admin'),
         icon: Building2,
-        isActive: !isSettingsRoute.value && activeRole.value === 'company_admin',
+        isActive:
+            !isSettingsRoute.value && activeRole.value === 'company_admin',
     },
     {
         title: t('roles.follow_up.name'),

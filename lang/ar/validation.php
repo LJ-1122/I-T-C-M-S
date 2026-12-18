@@ -203,6 +203,11 @@ return [
         'password' => 'كلمة المرور',
         'current_password' => 'كلمة المرور الحالية',
         'locale' => 'اللغة',
+        'company_name' => 'اسم الشركة',
+        'legal_name' => 'الاسم القانوني',
+        'company_email' => 'بريد الشركة الإلكتروني',
+        'company_phone' => 'هاتف الشركة',
+        'invitation_code' => 'رمز الدعوة',
     ],
 
 ];
