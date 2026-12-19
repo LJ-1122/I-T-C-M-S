@@ -17,5 +17,6 @@ return [
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
     'invitation_invalid' => 'This invitation code is invalid or no longer available.',
+    'forbidden' => 'You are not authorized to open this page.',
 
 ];

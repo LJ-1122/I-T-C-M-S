@@ -68,4 +68,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->belongsTo(Role::class);
     }
+
+    /**
+     * Whether the user has the given role, such as company_admin.
+     *
+     * This queries instead of loading the relation, so the role is not added
+     * to the user data that Inertia shares with the browser.
+     */
+    public function hasRole(string $name): bool
+    {
+        return $this->role()->where('name', $name)->exists();
+    }
 }
