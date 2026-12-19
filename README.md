@@ -160,6 +160,7 @@ The code is shown only once. Enter it on the registration page.
 | `npm run build`       | Build frontend assets.                      |
 | `npm run check`       | Run frontend code checks.                   |
 | `npm run types:check` | Check TypeScript types.                     |
+| `npm run test`        | Run frontend tests.                         |
 
 ### Backend
 
@@ -178,7 +179,7 @@ The code is shown only once. Enter it on the registration page.
 composer run ci:check
 ```
 
-Runs the configured frontend checks, type checks, and backend test workflow.
+Runs the configured frontend checks, type checks, frontend tests, and backend test workflow.
 
 ## Project Structure
 
