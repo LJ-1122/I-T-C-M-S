@@ -36,3 +36,6 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+        env:
+          # The frontend tests load the Laravel Vite plugin, which refuses to start in CI without this.
+          LARAVEL_BYPASS_ENV_CHECK: 1
