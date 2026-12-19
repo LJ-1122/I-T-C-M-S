@@ -53,6 +53,19 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Give the user one of the system roles, such as company_admin.
+     */
+    public function withRole(string $name): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role_id' => Role::query()->firstOrCreate(
+                ['name' => $name],
+                ['display_name' => Str::headline($name), 'is_system' => true],
+            )->id,
+        ]);
+    }
+
     /* @chisel-2fa */
     /**
      * Indicate that the model has two-factor authentication configured.

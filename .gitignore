@@ -13,6 +13,7 @@
 # Laravel generated files
 /bootstrap/ssr
 /public/build
+/public/fonts-manifest.dev.json
 /public/hot
 /public/storage
 /storage/*.key
