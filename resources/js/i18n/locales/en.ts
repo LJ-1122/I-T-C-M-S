@@ -16,6 +16,8 @@ const en = {
         viewDetails: 'View Details',
         resetFilters: 'Reset Filters',
         noResults: 'No matching records found.',
+        noDataTitle: 'No data yet',
+        noDataDescription: 'Information will appear here once it is added.',
         demoBadge: 'Interactive Demo Data',
         demoNoticeTitle: 'Local Frontend Preview Mode',
         demoNoticeDescription:
