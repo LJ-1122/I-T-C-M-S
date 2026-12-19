@@ -18,6 +18,8 @@ const ar: MessageSchema = {
         viewDetails: 'عرض التفاصيل',
         resetFilters: 'إعادة ضبط الفلاتر',
         noResults: 'لا توجد سجلات مطابقة للبحث.',
+        noDataTitle: 'لا توجد بيانات بعد',
+        noDataDescription: 'ستظهر المعلومات هنا عند إضافتها.',
         demoBadge: 'بيانات عرض تفاعلية',
         demoNoticeTitle: 'وضع المعاينة المحلية للواجهة',
         demoNoticeDescription:
