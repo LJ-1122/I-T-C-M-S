@@ -47,16 +47,16 @@ class LocaleTest extends TestCase
 
     public function test_locale_persists_from_cookie_without_session_and_applies_to_authenticated_pages(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withRole('company_admin')->create();
 
         $dashboardResponse = $this->actingAs($user)
             ->withUnencryptedCookie('locale', 'ar')
-            ->get(route('dashboard'));
+            ->get(route('dashboard.company-admin'));
 
         $dashboardResponse->assertOk();
         $dashboardResponse->assertSee('lang="ar" dir="rtl"', false);
         $dashboardResponse->assertInertia(fn (Assert $page) => $page
-            ->component('Dashboard')
+            ->component('dashboards/CompanyAdmin')
             ->where('locale', 'ar')
         );
         $this->assertSame('ar', app()->getLocale());

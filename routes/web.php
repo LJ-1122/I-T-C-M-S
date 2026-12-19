@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -8,7 +9,7 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::post('locale', LocaleController::class)->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::inertia('dashboard/company-admin', 'dashboards/CompanyAdmin')
         ->middleware(EnsureUserHasRole::class.':company_admin')
         ->name('dashboard.company-admin');
