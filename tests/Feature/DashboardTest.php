@@ -4,24 +4,51 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_are_redirected_to_the_login_page()
+    public function test_guests_are_redirected_to_the_login_page(): void
     {
-        $response = $this->get(route('dashboard'));
-        $response->assertRedirect(route('login'));
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('login'));
     }
 
-    public function test_authenticated_users_can_visit_the_dashboard()
+    public function test_unverified_users_are_redirected_to_the_verification_notice(): void
     {
-        $user = User::factory()->create();
-        $this->actingAs($user);
+        $this->actingAs(User::factory()->withRole('company_admin')->unverified()->create())
+            ->get(route('dashboard'))
+            ->assertRedirect(route('verification.notice'));
+    }
 
-        $response = $this->get(route('dashboard'));
-        $response->assertOk();
+    #[TestWith(['company_admin', 'dashboard.company-admin'])]
+    #[TestWith(['follow_up', 'dashboard.follow-up'])]
+    #[TestWith(['technician', 'dashboard.technician'])]
+    public function test_users_are_redirected_to_the_dashboard_of_their_role(string $role, string $route): void
+    {
+        $this->actingAs(User::factory()->withRole($role)->create())
+            ->get(route('dashboard'))
+            ->assertRedirect(route($route));
+    }
+
+    public function test_users_with_a_role_that_has_no_dashboard_are_refused(): void
+    {
+        $this->actingAs(User::factory()->withRole('custom_role')->create())
+            ->get(route('dashboard'))
+            ->assertForbidden();
+    }
+
+    public function test_logging_in_ends_on_the_dashboard_of_the_users_role(): void
+    {
+        $user = User::factory()->withRole('technician')->create();
+
+        $this->followingRedirects()
+            ->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/Technician'));
     }
 }
