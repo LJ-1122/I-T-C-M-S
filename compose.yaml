@@ -1,0 +1,36 @@
+# Local development and CI only. Production uses a managed PostgreSQL database.
+name: itcms
+
+services:
+    pgsql:
+        image: 'postgres:18-alpine'
+        restart: unless-stopped
+        ports:
+            - '127.0.0.1:${DB_PORT:-5432}:5432'
+        environment:
+            POSTGRES_DB: '${DB_DATABASE:-itcms}'
+            POSTGRES_USER: '${DB_USERNAME:-itcms}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+        volumes:
+            - 'pgsql:/var/lib/postgresql'
+            - './docker/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql:ro'
+        healthcheck:
+            # Over TCP, because the server only accepts TCP once the init scripts have finished.
+            test:
+                [
+                    'CMD',
+                    'pg_isready',
+                    '-q',
+                    '-h',
+                    '127.0.0.1',
+                    '-d',
+                    '${DB_DATABASE:-itcms}',
+                    '-U',
+                    '${DB_USERNAME:-itcms}',
+                ]
+            interval: 2s
+            timeout: 5s
+            retries: 30
+
+volumes:
+    pgsql:

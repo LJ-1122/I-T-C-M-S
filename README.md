@@ -47,7 +47,7 @@ Platform-level administration is planned separately from company-level accounts.
 
 ### Database
 
-- MariaDB
+- PostgreSQL 18, the same engine in development, tests and production
 
 ### Development and Quality Tools
 
@@ -73,8 +73,8 @@ The application is structured around Laravel's application, configuration, datab
 - PHP 8.4.1 or later
 - Composer
 - Node.js and npm
-- MariaDB or a compatible MySQL database
-- XAMPP or another suitable local PHP development environment
+- The `pdo_pgsql` PHP extension. With XAMPP, remove the `;` before `extension=pdo_pgsql` in `php.ini`.
+- Docker Desktop, which runs the local PostgreSQL database
 
 ## Local Development Setup
 
@@ -99,7 +99,7 @@ Copy `.env.example` to `.env`:
 copy .env.example .env
 ```
 
-Configure the local database connection in `.env`.
+The database values already match `compose.yaml`, so they need no changes for local work.
 
 Do not commit `.env` or expose its credentials.
 
@@ -111,16 +111,17 @@ php artisan key:generate
 
 ### 5. Prepare the database
 
-Create the project database using MariaDB.
-
-After reviewing the database configuration and migration files, run:
+Start Docker Desktop, then start PostgreSQL and create the tables:
 
 ```bash
+docker compose up -d --wait
 php artisan migrate
 php artisan db:seed
 ```
 
 The seeder creates the system roles. Registration does not work without them.
+
+The container also has a separate `testing` database. The tests wipe it on every run and never touch your own data.
 
 ### 6. Install frontend dependencies
 
@@ -149,6 +150,19 @@ php artisan company-invitations:issue --expires="2027-01-31T23:59:00+03:00" --is
 ```
 
 The code is shown only once. Enter it on the registration page.
+
+## Inspecting the Database
+
+| Command                        | Description                                  |
+| ------------------------------ | -------------------------------------------- |
+| `docker compose ps`            | Check that PostgreSQL is running.            |
+| `php artisan db:show --counts` | List the tables and how many rows they have. |
+| `php artisan db:table users`   | Show the columns and indexes of one table.   |
+| `docker compose stop`          | Stop PostgreSQL and keep its data.           |
+
+For a graphical client such as DBeaver, connect to `127.0.0.1:5432` with the database name, username and password from `.env`.
+
+`docker compose down --volumes` deletes the local database permanently.
 
 ## Available Commands
 
