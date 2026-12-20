@@ -31,6 +31,12 @@ The initial company-level roles are:
 
 Platform-level administration is planned separately from company-level accounts.
 
+## Use Case Diagram
+
+The diagram shows what each role can do in the system.
+
+![Use case diagram for the Admin, Technician and Follow-up Officer roles](docs/images/use-case-diagram.jpg)
+
 ## Technology Stack
 
 ### Backend
