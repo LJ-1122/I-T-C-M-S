@@ -6,7 +6,7 @@ The order of work for ITCMS. Each task is one branch and one pull request, and t
 
 - [x] Send each user to the dashboard of their role (#9)
 - [x] Use PostgreSQL in development, tests and CI (#10)
-- [ ] Document the production environment settings and set the application name
+- [x] Document the production environment settings and set the application name
 - [ ] Remove the starter kit installer, demo data and unused components
 - [ ] Generate HTTPS links behind a hosting proxy
 - [ ] Show only the user's own role in the sidebar, and define role names in one enum
