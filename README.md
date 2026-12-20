@@ -8,7 +8,7 @@ The platform is being developed with a focus on operational control, role-based 
 
 ## Project Status
 
-Under active development.
+Under active development. The order of work and the main decisions are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Core Objectives
 
