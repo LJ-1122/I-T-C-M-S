@@ -13,9 +13,10 @@
     ```
 
 2. Make the change in small commits.
-3. Run the same checks as CI:
+3. Run the same checks as CI. The tests need PostgreSQL:
 
     ```bash
+    docker compose up -d --wait
     composer ci:check
     ```
 
