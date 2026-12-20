@@ -101,7 +101,7 @@ copy .env.example .env
 
 The database values already match `compose.yaml`, so they need no changes for local work.
 
-Do not commit `.env` or expose its credentials.
+Do not commit `.env` or expose its credentials. The values for a public server are described in [docs/PRODUCTION.md](docs/PRODUCTION.md).
 
 ### 4. Generate the application key
 
