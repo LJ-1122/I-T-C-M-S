@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CompanyRole;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +37,7 @@ class DatabaseFoundationTest extends TestCase
         $this->assertSame([$tenant->id], $users->pluck('tenant_id')->unique()->all());
         $this->assertSame([$role->id], $users->pluck('role_id')->unique()->all());
         $this->assertSame(1, Tenant::count());
-        $this->assertSame(1, Role::count());
+        $this->assertSame(1, Role::where('is_system', false)->count());
     }
 
     public function test_tenant_and_role_are_not_mass_assignable_on_users()
@@ -48,14 +48,8 @@ class DatabaseFoundationTest extends TestCase
         $this->assertFalse($user->isFillable('role_id'));
     }
 
-    public function test_seeder_creates_only_the_system_roles_and_is_idempotent()
+    public function test_the_migrations_create_the_system_roles(): void
     {
-        $this->seed(DatabaseSeeder::class);
-        $ids = Role::orderBy('name')->pluck('id', 'name')->all();
-
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertSame($ids, Role::orderBy('name')->pluck('id', 'name')->all());
         $this->assertSame(
             [
                 'company_admin' => 'Company Admin',
@@ -67,6 +61,29 @@ class DatabaseFoundationTest extends TestCase
         $this->assertSame(3, Role::where('is_system', true)->count());
         $this->assertSame(0, User::count());
         $this->assertDatabaseCount('permissions', 0);
+    }
+
+    public function test_every_company_role_has_a_system_role_row(): void
+    {
+        $this->assertEqualsCanonicalizing(
+            array_column(CompanyRole::cases(), 'value'),
+            Role::where('is_system', true)->pluck('name')->all(),
+        );
+    }
+
+    public function test_the_role_is_read_from_the_database_once(): void
+    {
+        $user = User::factory()->withRole(CompanyRole::FollowUp)->create()->fresh();
+
+        DB::enableQueryLog();
+        $results = [
+            $user->hasRole(CompanyRole::FollowUp),
+            $user->hasRole(CompanyRole::Technician),
+            $user->companyRole(),
+        ];
+
+        $this->assertSame([true, false, CompanyRole::FollowUp], $results);
+        $this->assertCount(1, DB::getQueryLog());
     }
 
     public function test_invitations_record_the_consuming_tenant_and_protect_it_from_deletion()

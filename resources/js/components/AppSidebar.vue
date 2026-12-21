@@ -17,6 +17,7 @@ import {
     Users,
     Wrench,
 } from '@lucide/vue';
+import type { LucideIcon } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppLogo from '@/components/AppLogo.vue';
@@ -36,9 +37,9 @@ import {
 } from '@/components/ui/sidebar';
 import { useLocale } from '@/composables/useLocale';
 import { useWorkspaceNavigation } from '@/composables/useWorkspaceNavigation';
-import { home } from '@/routes';
+import { dashboard, home } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
-import type { NavItem } from '@/types';
+import type { CompanyRole, NavItem } from '@/types';
 
 const { t } = useI18n();
 const { isRtl } = useLocale();
@@ -49,30 +50,32 @@ const isSettingsRoute = computed(() =>
     page.url.split('?')[0].startsWith('/settings'),
 );
 
-const roleNavItems = computed<NavItem[]>(() => [
-    {
-        title: t('roles.company_admin.name'),
-        href: roleHref('company_admin'),
-        icon: Building2,
-        isActive:
-            !isSettingsRoute.value && activeRole.value === 'company_admin',
-    },
-    {
-        title: t('roles.follow_up.name'),
-        href: roleHref('follow_up'),
-        icon: ClipboardCheck,
-        isActive: !isSettingsRoute.value && activeRole.value === 'follow_up',
-    },
-    {
-        title: t('roles.technician.name'),
-        href: roleHref('technician'),
-        icon: Wrench,
-        isActive: !isSettingsRoute.value && activeRole.value === 'technician',
-    },
-]);
+const roleIcons: Record<CompanyRole, LucideIcon> = {
+    company_admin: Building2,
+    follow_up: ClipboardCheck,
+    technician: Wrench,
+};
+
+// Only the signed-in user's own role: the other dashboards would refuse them.
+const roleNavItems = computed<NavItem[]>(() => {
+    const role = activeRole.value;
+
+    if (role === null) {
+        return [];
+    }
+
+    return [
+        {
+            title: t(`roles.${role}.name`),
+            href: roleHref(role),
+            icon: roleIcons[role],
+            isActive: !isSettingsRoute.value,
+        },
+    ];
+});
 
 const sectionNavItems = computed<NavItem[]>(() => {
-    if (isSettingsRoute.value) {
+    if (isSettingsRoute.value || activeRole.value === null) {
         return [];
     }
 
@@ -208,7 +211,7 @@ const sectionNavItems = computed<NavItem[]>(() => {
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="roleHref(activeRole)">
+                        <Link :href="dashboard()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
@@ -219,7 +222,7 @@ const sectionNavItems = computed<NavItem[]>(() => {
         <SidebarContent>
             <NavMain
                 :items="roleNavItems"
-                :label="t('nav.roleWorkspaces')"
+                :label="t('nav.platform')"
                 exact-match
             />
             <SidebarSeparator v-if="sectionNavItems.length > 0" class="my-1" />

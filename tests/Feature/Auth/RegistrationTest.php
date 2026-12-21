@@ -7,7 +7,6 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\CarbonInterface;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -37,7 +36,6 @@ class RegistrationTest extends TestCase
 
     public function test_a_valid_invitation_registers_an_active_company_and_its_first_admin()
     {
-        $this->seed(DatabaseSeeder::class);
         $invitation = $this->createInvitation(self::CODE);
 
         $response = $this->post(route('register.store'), $this->registrationData());
@@ -67,7 +65,6 @@ class RegistrationTest extends TestCase
 
     public function test_registration_ignores_tenant_role_slug_and_status_sent_by_the_browser()
     {
-        $this->seed(DatabaseSeeder::class);
         $this->createInvitation(self::CODE);
         $otherTenant = Tenant::factory()->create(['slug' => 'other-company']);
         $technician = Role::where('name', 'technician')->sole();
@@ -88,7 +85,6 @@ class RegistrationTest extends TestCase
 
     public function test_invitation_codes_ignore_case_spaces_and_hyphens()
     {
-        $this->seed(DatabaseSeeder::class);
         $this->createInvitation(self::CODE);
 
         $this->post(route('register.store'), $this->registrationData([
@@ -101,8 +97,6 @@ class RegistrationTest extends TestCase
     #[DataProvider('unusableInvitations')]
     public function test_unusable_invitations_are_rejected_with_one_generic_error(string $state)
     {
-        $this->seed(DatabaseSeeder::class);
-
         match ($state) {
             'unknown' => $this->createInvitation('ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ'),
             'expired' => $this->createInvitation(self::CODE, expiresAt: now()->subMinute()),
@@ -132,7 +126,6 @@ class RegistrationTest extends TestCase
 
     public function test_an_invitation_cannot_be_used_twice()
     {
-        $this->seed(DatabaseSeeder::class);
         $this->createInvitation(self::CODE);
 
         $this->post(route('register.store'), $this->registrationData())
@@ -151,7 +144,6 @@ class RegistrationTest extends TestCase
 
     public function test_a_failure_after_the_company_is_created_rolls_back_everything()
     {
-        $this->seed(DatabaseSeeder::class);
         $invitation = $this->createInvitation(self::CODE);
 
         // Fail after the tenant insert, inside the registration transaction.
@@ -165,8 +157,9 @@ class RegistrationTest extends TestCase
         $this->assertNull($invitation->used_by_tenant_id);
     }
 
-    public function test_registration_fails_safely_when_the_company_admin_role_is_not_seeded()
+    public function test_registration_fails_safely_when_the_company_admin_role_is_missing()
     {
+        Role::query()->delete();
         $invitation = $this->createInvitation(self::CODE);
 
         $this->assertRegistrationThrows('company_admin system role is missing');
@@ -179,7 +172,6 @@ class RegistrationTest extends TestCase
 
     public function test_a_rejected_registration_keeps_the_invitation_and_does_not_flash_the_code()
     {
-        $this->seed(DatabaseSeeder::class);
         $invitation = $this->createInvitation(self::CODE);
         User::factory()->create(['email' => 'admin@horizon.test']);
         $tenantCount = Tenant::count();
@@ -195,7 +187,6 @@ class RegistrationTest extends TestCase
 
     public function test_arabic_company_names_get_unique_ascii_slugs()
     {
-        $this->seed(DatabaseSeeder::class);
         $this->createInvitation(self::CODE);
         $this->createInvitation('2345-6789-ABCD-EFGH-JKLM-NPQR');
 
@@ -217,7 +208,6 @@ class RegistrationTest extends TestCase
 
     public function test_registration_submissions_are_limited_per_ip_address()
     {
-        $this->seed(DatabaseSeeder::class);
         $invitation = $this->createInvitation(self::CODE);
         $wrongCode = $this->registrationData(['invitation_code' => 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ']);
 

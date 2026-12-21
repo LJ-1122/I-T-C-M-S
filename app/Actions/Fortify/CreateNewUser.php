@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\CompanyRole;
 use App\Models\CompanyInvitation;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -51,12 +52,12 @@ class CreateNewUser implements CreatesNewUsers
             }
 
             $role = Role::query()
-                ->where('name', 'company_admin')
+                ->where('name', CompanyRole::CompanyAdmin->value)
                 ->where('is_system', true)
                 ->first();
 
             if ($role === null) {
-                throw new RuntimeException('The company_admin system role is missing. Run the database seeder before registering companies.');
+                throw new RuntimeException('The company_admin system role is missing. Run the migrations before registering companies.');
             }
 
             $tenant = Tenant::create([

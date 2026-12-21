@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CompanyRole;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\EnsureUserHasRole;
@@ -11,13 +12,13 @@ Route::post('locale', LocaleController::class)->name('locale.update');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::inertia('dashboard/company-admin', 'dashboards/CompanyAdmin')
-        ->middleware(EnsureUserHasRole::class.':company_admin')
+        ->middleware(EnsureUserHasRole::class.':'.CompanyRole::CompanyAdmin->value)
         ->name('dashboard.company-admin');
     Route::inertia('dashboard/follow-up', 'dashboards/FollowUp')
-        ->middleware(EnsureUserHasRole::class.':follow_up')
+        ->middleware(EnsureUserHasRole::class.':'.CompanyRole::FollowUp->value)
         ->name('dashboard.follow-up');
     Route::inertia('dashboard/technician', 'dashboards/Technician')
-        ->middleware(EnsureUserHasRole::class.':technician')
+        ->middleware(EnsureUserHasRole::class.':'.CompanyRole::Technician->value)
         ->name('dashboard.technician');
 });
 

@@ -26,7 +26,6 @@ const ar: MessageSchema = {
     },
     nav: {
         platform: 'مساحة العمل',
-        roleWorkspaces: 'لوحات الأدوار',
         sections: 'أقسام اللوحة',
         quickLinks: 'البوابة',
         dashboard: 'نظرة عامة',
@@ -41,8 +40,6 @@ const ar: MessageSchema = {
         logOut: 'تسجيل الخروج',
     },
     roles: {
-        label: 'عرض الدور الحالي',
-        switchRole: 'تبديل دور مساحة العمل',
         company_admin: {
             name: 'مدير الشركة',
             short: 'مدير الشركة',

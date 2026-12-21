@@ -1,29 +1,13 @@
 <script setup lang="ts">
-import {
-    Building2,
-    Check,
-    ChevronsUpDown,
-    ClipboardCheck,
-    Wrench,
-} from '@lucide/vue';
-import { computed } from 'vue';
+import { Building2, ClipboardCheck, Wrench } from '@lucide/vue';
+import type { LucideIcon } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
-import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useWorkspaceNavigation } from '@/composables/useWorkspaceNavigation';
-import type { BreadcrumbItem } from '@/types';
-import type { WorkspaceRole } from '@/types/itcms';
+import type { BreadcrumbItem, CompanyRole } from '@/types';
 
 withDefaults(
     defineProps<{
@@ -35,41 +19,13 @@ withDefaults(
 );
 
 const { t } = useI18n();
-const { activeRole, navigateToRole } = useWorkspaceNavigation();
+const { activeRole } = useWorkspaceNavigation();
 
-const roleOptions = computed<
-    Array<{
-        key: WorkspaceRole;
-        label: string;
-        description: string;
-        icon: typeof Building2;
-    }>
->(() => [
-    {
-        key: 'company_admin',
-        label: t('roles.company_admin.name'),
-        description: t('roles.company_admin.description'),
-        icon: Building2,
-    },
-    {
-        key: 'follow_up',
-        label: t('roles.follow_up.name'),
-        description: t('roles.follow_up.description'),
-        icon: ClipboardCheck,
-    },
-    {
-        key: 'technician',
-        label: t('roles.technician.name'),
-        description: t('roles.technician.description'),
-        icon: Wrench,
-    },
-]);
-
-const currentRoleOption = computed(
-    () =>
-        roleOptions.value.find((item) => item.key === activeRole.value) ??
-        roleOptions.value[0],
-);
+const roleIcons: Record<CompanyRole, LucideIcon> = {
+    company_admin: Building2,
+    follow_up: ClipboardCheck,
+    technician: Wrench,
+};
 </script>
 
 <template>
@@ -84,58 +40,19 @@ const currentRoleOption = computed(
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
-            <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        class="h-8 gap-1.5 px-2.5 text-xs font-medium"
-                        data-test="role-switcher-trigger"
-                    >
-                        <component
-                            :is="currentRoleOption.icon"
-                            class="size-3.5 shrink-0 text-primary"
-                        />
-                        <span class="hidden sm:inline">{{
-                            currentRoleOption.label
-                        }}</span>
-                        <ChevronsUpDown class="size-3 opacity-60" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" class="w-72">
-                    <DropdownMenuLabel class="text-xs text-muted-foreground">
-                        {{ t('roles.switchRole') }}
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        v-for="option in roleOptions"
-                        :key="option.key"
-                        class="flex cursor-pointer items-start justify-between gap-2 py-2"
-                        :data-test="`role-option-${option.key}`"
-                        @select="navigateToRole(option.key)"
-                    >
-                        <div class="flex items-start gap-2.5">
-                            <component
-                                :is="option.icon"
-                                class="mt-0.5 size-4 shrink-0 text-primary"
-                            />
-                            <div class="space-y-0.5">
-                                <p class="text-xs font-medium">
-                                    {{ option.label }}
-                                </p>
-                                <p class="text-[11px] text-muted-foreground">
-                                    {{ option.description }}
-                                </p>
-                            </div>
-                        </div>
-                        <Check
-                            v-if="activeRole === option.key"
-                            class="mt-0.5 size-3.5 shrink-0 text-primary"
-                        />
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <span
+                v-if="activeRole"
+                class="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium"
+                data-test="current-role"
+            >
+                <component
+                    :is="roleIcons[activeRole]"
+                    class="size-3.5 shrink-0 text-primary"
+                />
+                <span class="hidden sm:inline">{{
+                    t(`roles.${activeRole}.name`)
+                }}</span>
+            </span>
 
             <ThemeSwitcher compact />
             <LanguageSwitcher compact />

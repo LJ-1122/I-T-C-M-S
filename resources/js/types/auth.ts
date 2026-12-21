@@ -12,8 +12,12 @@ export type User = {
     [key: string]: unknown;
 };
 
+/** The values of App\Enums\CompanyRole. */
+export type CompanyRole = 'company_admin' | 'follow_up' | 'technician';
+
 export type Auth = {
     user: User;
+    role: CompanyRole | null;
 };
 
 /* @chisel-passkeys */

@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             'supportedLocales' => config('app.supported_locales', ['en', 'ar']),
             'auth' => [
                 'user' => $request->user(),
+                'role' => $request->user()?->companyRole()?->value,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\CompanyInvitation;
 use App\Models\Tenant;
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -129,8 +128,6 @@ class IssueCompanyInvitationCommandTest extends TestCase
 
     public function test_an_issued_code_can_register_a_company()
     {
-        $this->seed(DatabaseSeeder::class);
-
         Artisan::call('company-invitations:issue', [
             '--expires' => now()->addDay()->toIso8601String(),
             '--issued-by' => 'platform-ops',

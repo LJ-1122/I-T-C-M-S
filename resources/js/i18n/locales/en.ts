@@ -24,7 +24,6 @@ const en = {
     },
     nav: {
         platform: 'Workspace',
-        roleWorkspaces: 'Role Dashboards',
         sections: 'Dashboard Sections',
         quickLinks: 'Portal',
         dashboard: 'Overview',
@@ -39,8 +38,6 @@ const en = {
         logOut: 'Log out',
     },
     roles: {
-        label: 'Active Role View',
-        switchRole: 'Switch Workspace Role',
         company_admin: {
             name: 'Company Admin',
             short: 'Admin',

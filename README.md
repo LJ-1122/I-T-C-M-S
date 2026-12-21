@@ -128,10 +128,9 @@ Start Docker Desktop, then start PostgreSQL and create the tables:
 ```bash
 docker compose up -d --wait
 php artisan migrate
-php artisan db:seed
 ```
 
-The seeder creates the system roles. Registration does not work without them.
+The migrations also create the three company roles.
 
 The container also has a separate `testing` database. The tests wipe it on every run and never touch your own data.
 

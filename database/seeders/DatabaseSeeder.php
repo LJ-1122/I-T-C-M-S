@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -12,20 +11,11 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * The system roles come from a migration, so there is nothing to seed yet.
      */
     public function run(): void
     {
-        $systemRoles = [
-            'company_admin' => 'Company Admin',
-            'follow_up' => 'Follow-up',
-            'technician' => 'Technician',
-        ];
-
-        foreach ($systemRoles as $name => $displayName) {
-            Role::updateOrCreate(
-                ['name' => $name],
-                ['display_name' => $displayName, 'is_system' => true],
-            );
-        }
+        //
     }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { Building2, ClipboardCheck, Globe, Menu, Wrench } from '@lucide/vue';
+import type { LucideIcon } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppLogo from '@/components/AppLogo.vue';
@@ -33,8 +34,8 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { useLocale } from '@/composables/useLocale';
 import { useWorkspaceNavigation } from '@/composables/useWorkspaceNavigation';
-import { home } from '@/routes';
-import type { BreadcrumbItem, NavItem, User } from '@/types';
+import { dashboard, home } from '@/routes';
+import type { BreadcrumbItem, CompanyRole, NavItem, User } from '@/types';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -55,23 +56,28 @@ const displayUser = computed<User>(() => page.props.auth.user);
 const activeItemStyles =
     'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
 
-const mainNavItems = computed<NavItem[]>(() => [
-    {
-        title: t('roles.company_admin.name'),
-        href: roleHref('company_admin'),
-        icon: Building2,
-    },
-    {
-        title: t('roles.follow_up.name'),
-        href: roleHref('follow_up'),
-        icon: ClipboardCheck,
-    },
-    {
-        title: t('roles.technician.name'),
-        href: roleHref('technician'),
-        icon: Wrench,
-    },
-]);
+const roleIcons: Record<CompanyRole, LucideIcon> = {
+    company_admin: Building2,
+    follow_up: ClipboardCheck,
+    technician: Wrench,
+};
+
+// Only the signed-in user's own role: the other dashboards would refuse them.
+const mainNavItems = computed<NavItem[]>(() => {
+    const role = activeRole.value;
+
+    if (role === null) {
+        return [];
+    }
+
+    return [
+        {
+            title: t(`roles.${role}.name`),
+            href: roleHref(role),
+            icon: roleIcons[role],
+        },
+    ];
+});
 </script>
 
 <template>
@@ -140,10 +146,7 @@ const mainNavItems = computed<NavItem[]>(() => [
                     </Sheet>
                 </div>
 
-                <Link
-                    :href="roleHref(activeRole)"
-                    class="flex items-center gap-x-2"
-                >
+                <Link :href="dashboard()" class="flex items-center gap-x-2">
                     <AppLogo />
                 </Link>
 
