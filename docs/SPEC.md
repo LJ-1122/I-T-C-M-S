@@ -1,0 +1,136 @@
+# TickLink specification
+
+The product rules for TickLink. Treat every rule here as a requirement. The order of work is in [ROADMAP.md](ROADMAP.md).
+
+To change a rule, agree on it as a team first, then update this file in the same pull request as the code.
+
+## Names
+
+- **TickLink** is the product name. Everything users see says TickLink: page titles, emails and the Welcome page.
+- **ITCMS** is only the name of the repository and its folder. The two names are meant to differ. Keep both.
+- The domain word is **work order**. In code it is `WorkOrder` and `work_orders`, because Laravel's queue already owns the `jobs` table and the `App\Jobs` folder.
+
+## What TickLink is
+
+TickLink is a SaaS for telecom contracting companies. Many companies use one installation.
+
+1. The platform operator issues a single-use invitation code with `php artisan company-invitations:issue`.
+2. A company representative registers the company with that code.
+3. The person who registers becomes the company's **Company Admin**. Every other account in the company is created from there.
+
+## Company isolation
+
+- Companies are fully isolated. No user, screen, query or validation may show or change another company's data.
+- Every user belongs to exactly one company.
+- The company always comes from the signed-in user, never from the request.
+
+How the code enforces it:
+
+| Part               | Rule                                                                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Business tables    | Every one has a `tenant_id`. A global scope filters by the signed-in user's company and fills `tenant_id` on create. `tenant_id` is never fillable.                                                                           |
+| No signed-in user  | The scope fails closed: it throws an error when no company is set. Commands, queued work and seeders must name a company or opt out explicitly.                                                                               |
+| The `users` table  | No global scope, because one on the sign-in model breaks loading the signed-in user. Filter users by company explicitly, and test every user lookup, such as choosing a technician.                                           |
+| Validation         | `exists` and `unique` rules skip the global scope. Use the tenant-aware rules, which add the `tenant_id` condition.                                                                                                           |
+| Links between rows | A table that points to another company-owned row uses a composite foreign key, such as `(tenant_id, team_id)` to `teams (tenant_id, id)`. PostgreSQL then refuses a link to another company's row, even if the PHP has a bug. |
+| Photos             | A private disk, never the public one. A route serves each photo after checking that the user may see its work order.                                                                                                          |
+
+One accepted exception: an email address is unique across the whole platform, because sign-in has no company field. A neutral "email taken" message is planned so that it does not reveal that the address exists in another company.
+
+## Roles
+
+There are three fixed roles: **Company Admin**, **Follow-up** and **Technician**. The server checks them with middleware and policies. Hiding a button is not protection.
+
+The `permissions` and `role_permissions` tables stay unused until a customer needs custom permissions.
+
+| Action                                    | Company Admin                 | Follow-up                     | Technician                   |
+| ----------------------------------------- | ----------------------------- | ----------------------------- | ---------------------------- |
+| See work orders                           | All in the company            | Their own team's only         | Only those assigned to them  |
+| Create work orders                        | For any team                  | For their own team            | No                           |
+| Edit work order details (NEW or ASSIGNED) | Yes                           | Their own team's              | No                           |
+| Assign or reassign a technician           | Any technician in the company | Technicians of their own team | No                           |
+| Approve, return or cancel                 | Can step in                   | Main reviewer for their team  | No                           |
+| Start, submit and resubmit                | No                            | No                            | Work orders assigned to them |
+| Create staff accounts                     | Follow-up and Technician      | No                            | No                           |
+| Manage teams                              | Yes                           | No                            | No                           |
+
+## Visibility: 404 and 403
+
+- **404** for any record outside the user's visibility: another company's record, another team's work order for a Follow-up, or a work order not assigned to the technician.
+- **403** when the user can see the record but may not perform the action.
+
+## Staff accounts
+
+- The Company Admin creates Follow-up and Technician accounts with a temporary password.
+- The user must change the password at first sign-in, before anything else.
+- No email is sent, so an account the Company Admin creates counts as verified.
+- A user cannot delete their own account. A full deactivation system comes later.
+
+## Teams
+
+- A team is one Follow-up and their technicians.
+- Every team has exactly one Follow-up. A Follow-up leads at most one team. A technician belongs to at most one team.
+- A Follow-up or technician without a team is allowed. A technician without a team cannot be given work orders.
+- Each work order belongs to a team. It stores the team, not the Follow-up. When a team's Follow-up is replaced, the team's open work orders go to the new Follow-up without moving any data.
+- A technician with open work orders cannot move to another team. The system lists those work orders, and the Company Admin must reassign them first. A work order is open until it is APPROVED or CANCELLED.
+
+## Work order life cycle
+
+| From                                 | To          | Who                                        | Condition                                         |
+| ------------------------------------ | ----------- | ------------------------------------------ | ------------------------------------------------- |
+| NEW                                  | ASSIGNED    | Company Admin, or the team's Follow-up     | Assign a technician                               |
+| ASSIGNED, IN_PROGRESS                | ASSIGNED    | Company Admin, or the team's Follow-up     | Reassign to another technician                    |
+| ASSIGNED                             | IN_PROGRESS | The assigned technician                    | Presses Start                                     |
+| IN_PROGRESS                          | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the current round |
+| SUBMITTED                            | APPROVED    | The team's Follow-up, or the Company Admin | Final                                             |
+| SUBMITTED                            | RETURNED    | The team's Follow-up, or the Company Admin | Reason required                                   |
+| RETURNED                             | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the new round     |
+| NEW, ASSIGNED, IN_PROGRESS, RETURNED | CANCELLED   | Company Admin, or the team's Follow-up     | Final, reason required                            |
+
+- The server refuses every other transition.
+- A work order has one technician. Several technicians is future work.
+- Every transition and reassignment writes a history row: from, to, user, time and reason. A reassignment also records the previous and the new technician.
+- Two people acting on the same work order at once cannot both succeed: each transition locks the row and checks the current status.
+
+## Editing work order details
+
+- Details can be edited only in NEW and ASSIGNED, by the Company Admin or the team's Follow-up.
+- Every edit is logged: who, when, and each changed field with its old and new value.
+- From IN_PROGRESS on, details are locked.
+
+## Photos and submission rounds
+
+- Notes and photos belong to a submission round. Start opens round 1, and RETURNED opens the next round.
+- The technician may add and delete photos of the current round until it is submitted.
+- A submitted round is frozen. Earlier rounds, with their notes and photos, stay visible.
+
+## Settings
+
+- The default language is English. Arabic is also available, and it is right to left.
+- Times are stored in UTC and shown in Asia/Amman.
+- A demo seeder creates two invented companies. Never use real company names, because the repository is public. Each company has teams, a technician without a team, and work orders in every status with their history. The seeder refuses to run in production.
+
+## Tests every feature needs
+
+- Each role, including the cases it is refused.
+- A user from another company who changes an ID in the URL gets 404.
+- Assigning a technician from another company is refused.
+- A Follow-up assigning a technician from another team in the same company is refused.
+
+## Future work
+
+- Several technicians per work order, each with their own result.
+- Approval levels per job type, with a snapshot saved on each work order when it is created.
+- Invitation links for staff accounts, which need real email.
+- Deactivating accounts instead of deleting them.
+- Photos in S3-compatible storage.
+
+## Open questions
+
+1. **Job types.** The use case diagram has "Manage Job Types" for the Company Admin, but what a job type holds, and whether it comes before 28 December, is not decided.
+2. **Moving a technician whose work order is SUBMITTED or RETURNED.** These work orders are open, but the life cycle allows reassigning only from ASSIGNED or IN_PROGRESS. Until the work order is reviewed or cancelled, the Company Admin cannot clear the way for the move.
+3. **Company Admin assigning a technician from another team.** Does the work order move to the technician's team, or must the technician belong to the work order's team?
+
+## Use case diagram
+
+[docs/diagrams/use-cases.svg](diagrams/use-cases.svg) summarizes these rules. Where the two differ, this file wins.

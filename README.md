@@ -1,14 +1,16 @@
-# Internal Telecom Contractor Management System (ITCMS)
+# TickLink
 
 [![tests](https://github.com/LJ-1122/I-T-C-M-S/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LJ-1122/I-T-C-M-S/actions/workflows/tests.yml)
 
-ITCMS is a multi-tenant SaaS platform designed to help telecommunications contracting companies manage their operations, work orders, field technicians, and operational follow-up through a centralized system.
+TickLink is a multi-tenant SaaS platform designed to help telecommunications contracting companies manage their operations, work orders, field technicians, and operational follow-up through a centralized system.
+
+TickLink is the product name that users see. This repository is called ITCMS (Internal Telecom Contractor Management System).
 
 The platform is being developed with a focus on operational control, role-based access, data isolation, and maintainable architecture.
 
 ## Project Status
 
-Under active development. The order of work and the main decisions are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Under active development. The product rules are in [docs/SPEC.md](docs/SPEC.md), and the order of work and the main decisions are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Core Objectives
 
@@ -21,21 +23,25 @@ Under active development. The order of work and the main decisions are in [docs/
 
 ## User Roles
 
-The initial company-level roles are:
+Each company has three fixed roles. A team is one Follow-up and their technicians.
 
-| Role          | Responsibility                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| Company Admin | Manages company settings, users, and administrative operations.                            |
-| Follow-up     | Supervises operations, assigns technicians, reviews submitted work, and manages follow-up. |
-| Technician    | Performs assigned field work and submits completion details.                               |
+| Role          | Responsibility                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| Company Admin | Registers the company, creates staff accounts and teams, and can act on every work order.           |
+| Follow-up     | Creates work orders for their team, assigns technicians, and approves, returns or cancels the work. |
+| Technician    | Starts the work orders assigned to them and submits notes and photos.                               |
 
-Platform-level administration is planned separately from company-level accounts.
+The platform operator issues the invitation code that a company needs to register. The full rules for each role are in [docs/SPEC.md](docs/SPEC.md).
 
 ## Use Case Diagram
 
-The diagram shows what each role can do in the system.
+![Use case diagram for the Platform Operator, Company Representative, Company Admin, Follow-up and Technician](docs/diagrams/use-cases.svg)
 
-![Use case diagram for the Admin, Technician and Follow-up Officer roles](docs/images/use-case-diagram.jpg)
+The diagram is drawn from [docs/diagrams/use-cases.puml](docs/diagrams/use-cases.puml). Where it differs from SPEC.md, SPEC.md wins. After changing the `.puml` file, generate the image again with Docker:
+
+```bash
+docker run --rm -i plantuml/plantuml -tsvg -pipe < docs/diagrams/use-cases.puml > docs/diagrams/use-cases.svg
+```
 
 ## Technology Stack
 
@@ -66,7 +72,7 @@ The diagram shows what each role can do in the system.
 
 ## Architecture
 
-ITCMS follows a multi-tenant architecture.
+TickLink follows a multi-tenant architecture.
 
 Each company has its own tenant context, and each company user belongs to one company.
 

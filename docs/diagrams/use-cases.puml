@@ -1,0 +1,91 @@
+@startuml TickLink_Use_Cases
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #2F5597
+}
+
+actor "Platform Operator" as PO
+actor "Company Representative" as REP
+actor "Work Order Manager\n{abstract}" as WOM
+actor "Company Admin" as CA
+actor "Follow-up" as FU
+actor "Technician" as T
+
+CA --|> WOM
+FU --|> WOM
+
+rectangle "TickLink" {
+  usecase "Issue Company\nInvitation Code" as UC01
+  usecase "Register Company" as UC02
+
+  usecase "Sign In" as UC03
+  usecase "Change Temporary\nPassword" as UC04
+
+  usecase "Manage Staff Accounts" as UC05
+  usecase "Manage Teams" as UC06
+  usecase "Manage Job Types" as UC07
+
+  usecase "View Work Orders" as UC08
+  usecase "View Work Order\nDetails" as UC09
+  usecase "Create Work Order" as UC10
+  usecase "Edit Work Order" as UC11
+  usecase "Assign / Reassign\nTechnician" as UC12
+  usecase "Cancel Work Order" as UC13
+  usecase "Review Submitted\nWork Order" as UC14
+  usecase "Approve Work Order" as UC15
+  usecase "Return Work Order" as UC16
+  usecase "Provide Reason" as UC17
+
+  usecase "View My Work Orders" as UC18
+  usecase "Start Work Order" as UC19
+  usecase "Submit Work Order" as UC20
+  usecase "Resubmit Returned\nWork Order" as UC21
+  usecase "Upload Photos" as UC22
+}
+
+PO  --> UC01
+REP --> UC02
+
+CA --> UC03
+FU --> UC03
+T  --> UC03
+UC04 .> UC03 : <<extend>>\n(first sign-in)
+
+CA --> UC05
+CA --> UC06
+CA --> UC07
+
+WOM --> UC08
+WOM --> UC10
+WOM --> UC11
+WOM --> UC12
+WOM --> UC13
+WOM --> UC14
+
+UC08 .> UC09 : <<include>>
+UC14 .> UC09 : <<include>>
+UC15 .> UC14 : <<extend>>
+UC16 .> UC14 : <<extend>>
+UC16 .> UC17 : <<include>>
+UC13 .> UC17 : <<include>>
+
+T --> UC18
+T --> UC19
+T --> UC20
+T --> UC21
+UC18 .> UC09 : <<include>>
+UC20 .> UC22 : <<include>>
+UC21 .> UC22 : <<include>>
+
+note right of WOM
+  Company Admin: all teams in the company
+  Follow-up: own team only
+end note
+
+note bottom of UC11
+  Only while NEW or ASSIGNED
+end note
+@enduml
