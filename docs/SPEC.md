@@ -33,7 +33,7 @@ How the code enforces it:
 | The `users` table  | No global scope, because one on the sign-in model breaks loading the signed-in user. Filter users by company explicitly, and test every user lookup, such as choosing a technician.                                           |
 | Validation         | `exists` and `unique` rules skip the global scope. Use the tenant-aware rules, which add the `tenant_id` condition.                                                                                                           |
 | Links between rows | A table that points to another company-owned row uses a composite foreign key, such as `(tenant_id, team_id)` to `teams (tenant_id, id)`. PostgreSQL then refuses a link to another company's row, even if the PHP has a bug. |
-| Photos             | A private disk, never the public one. A route serves each photo after checking that the user may see its work order.                                                                                                          |
+| Photos             | Private storage, never public: the local disk in development, and a private Railway Bucket in production. A route serves each photo only after checking that the user may see its work order.                                 |
 
 One accepted exception: an email address is unique across the whole platform, because sign-in has no company field. A neutral "email taken" message is planned so that it does not reveal that the address exists in another company.
 
@@ -43,16 +43,18 @@ There are three fixed roles: **Company Admin**, **Follow-up** and **Technician**
 
 The `permissions` and `role_permissions` tables stay unused until a customer needs custom permissions.
 
-| Action                                    | Company Admin                 | Follow-up                     | Technician                   |
-| ----------------------------------------- | ----------------------------- | ----------------------------- | ---------------------------- |
-| See work orders                           | All in the company            | Their own team's only         | Only those assigned to them  |
-| Create work orders                        | For any team                  | For their own team            | No                           |
-| Edit work order details (NEW or ASSIGNED) | Yes                           | Their own team's              | No                           |
-| Assign or reassign a technician           | Any technician in the company | Technicians of their own team | No                           |
-| Approve, return or cancel                 | Can step in                   | Main reviewer for their team  | No                           |
-| Start, submit and resubmit                | No                            | No                            | Work orders assigned to them |
-| Create staff accounts                     | Follow-up and Technician      | No                            | No                           |
-| Manage teams                              | Yes                           | No                            | No                           |
+| Action                                       | Company Admin                        | Follow-up                     | Technician                   |
+| -------------------------------------------- | ------------------------------------ | ----------------------------- | ---------------------------- |
+| See work orders                              | All in the company                   | Their own team's only         | Only those assigned to them  |
+| Create work orders                           | For any team                         | For their own team            | No                           |
+| Edit work order details (NEW or ASSIGNED)    | Yes                                  | Their own team's              | No                           |
+| Assign or reassign a technician              | Technicians of the work order's team | Technicians of their own team | No                           |
+| Change a work order's team (NEW or ASSIGNED) | Yes                                  | No                            | No                           |
+| Approve, return or cancel                    | Can step in                          | Main reviewer for their team  | No                           |
+| Start, submit and resubmit                   | No                                   | No                            | Work orders assigned to them |
+| Create staff accounts                        | Follow-up and Technician             | No                            | No                           |
+| Manage teams                                 | Yes                                  | No                            | No                           |
+| Manage job types                             | Yes                                  | No                            | No                           |
 
 ## Visibility: 404 and 403
 
@@ -72,23 +74,31 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 - Every team has exactly one Follow-up. A Follow-up leads at most one team. A technician belongs to at most one team.
 - A Follow-up or technician without a team is allowed. A technician without a team cannot be given work orders.
 - Each work order belongs to a team. It stores the team, not the Follow-up. When a team's Follow-up is replaced, the team's open work orders go to the new Follow-up without moving any data.
-- A technician with open work orders cannot move to another team. The system lists those work orders, and the Company Admin must reassign them first. A work order is open until it is APPROVED or CANCELLED.
+- A technician cannot move to another team while they have work orders in ASSIGNED, IN_PROGRESS or RETURNED, which the Company Admin must reassign first, or in SUBMITTED, which the Follow-up must review first. The error lists both groups.
+
+## Job types
+
+- Each company has its own job types. A job type has only a name.
+- Every work order requires a job type.
+- The Company Admin manages job types.
 
 ## Work order life cycle
 
-| From                                 | To          | Who                                        | Condition                                         |
-| ------------------------------------ | ----------- | ------------------------------------------ | ------------------------------------------------- |
-| NEW                                  | ASSIGNED    | Company Admin, or the team's Follow-up     | Assign a technician                               |
-| ASSIGNED, IN_PROGRESS                | ASSIGNED    | Company Admin, or the team's Follow-up     | Reassign to another technician                    |
-| ASSIGNED                             | IN_PROGRESS | The assigned technician                    | Presses Start                                     |
-| IN_PROGRESS                          | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the current round |
-| SUBMITTED                            | APPROVED    | The team's Follow-up, or the Company Admin | Final                                             |
-| SUBMITTED                            | RETURNED    | The team's Follow-up, or the Company Admin | Reason required                                   |
-| RETURNED                             | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the new round     |
-| NEW, ASSIGNED, IN_PROGRESS, RETURNED | CANCELLED   | Company Admin, or the team's Follow-up     | Final, reason required                            |
+| From                                 | To          | Who                                        | Condition                                                          |
+| ------------------------------------ | ----------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| NEW                                  | ASSIGNED    | Company Admin, or the team's Follow-up     | Assign a technician                                                |
+| ASSIGNED, IN_PROGRESS                | ASSIGNED    | Company Admin, or the team's Follow-up     | Reassign to another technician                                     |
+| ASSIGNED                             | IN_PROGRESS | The assigned technician                    | Presses Start                                                      |
+| IN_PROGRESS                          | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the current round                  |
+| SUBMITTED                            | APPROVED    | The team's Follow-up, or the Company Admin | Final                                                              |
+| SUBMITTED                            | RETURNED    | The team's Follow-up, or the Company Admin | Reason required                                                    |
+| RETURNED                             | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the new round                      |
+| RETURNED                             | RETURNED    | Company Admin, or the team's Follow-up     | Reassign to another technician, who does the rework in a new round |
+| NEW, ASSIGNED, IN_PROGRESS, RETURNED | CANCELLED   | Company Admin, or the team's Follow-up     | Final, reason required                                             |
 
 - The server refuses every other transition.
 - A work order has one technician. Several technicians is future work.
+- The technician must belong to the work order's team. To use a technician of another team, the Company Admin first changes the work order's team, then assigns. The team can change only in NEW and ASSIGNED, and the change is written to the history.
 - Every transition and reassignment writes a history row: from, to, user, time and reason. A reassignment also records the previous and the new technician.
 - Two people acting on the same work order at once cannot both succeed: each transition locks the row and checks the current status.
 
@@ -100,9 +110,10 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 
 ## Photos and submission rounds
 
-- Notes and photos belong to a submission round. Start opens round 1, and RETURNED opens the next round.
+- Notes and photos belong to a submission round. Start opens round 1. RETURNED opens the next round, and so does reassigning a RETURNED work order, for the new technician.
 - The technician may add and delete photos of the current round until it is submitted.
 - A submitted round is frozen. Earlier rounds, with their notes and photos, stay visible.
+- Each photo is an image of up to 10 MB, so that phone photos of 3 to 8 MB fit.
 
 ## Settings
 
@@ -123,13 +134,11 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 - Approval levels per job type, with a snapshot saved on each work order when it is created.
 - Invitation links for staff accounts, which need real email.
 - Deactivating accounts instead of deleting them.
-- Photos in S3-compatible storage.
 
 ## Open questions
 
-1. **Job types.** The use case diagram has "Manage Job Types" for the Company Admin, but what a job type holds, and whether it comes before 28 December, is not decided.
-2. **Moving a technician whose work order is SUBMITTED or RETURNED.** These work orders are open, but the life cycle allows reassigning only from ASSIGNED or IN_PROGRESS. Until the work order is reviewed or cancelled, the Company Admin cannot clear the way for the move.
-3. **Company Admin assigning a technician from another team.** Does the work order move to the technician's team, or must the technician belong to the work order's team?
+1. **An unsubmitted round when the technician changes.** Reassigning in IN_PROGRESS or RETURNED leaves the photos that the previous technician added to a round they never submitted. Are they kept in that round, closed, or deleted?
+2. **Changing the team in ASSIGNED.** The assigned technician belongs to the old team. Proposal: the Company Admin picks a technician of the new team in the same step, and the work order stays ASSIGNED.
 
 ## Use case diagram
 

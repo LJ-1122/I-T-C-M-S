@@ -2,7 +2,7 @@
 
 The order of work for TickLink. The product rules are in [SPEC.md](SPEC.md). Each task is one branch and one pull request, and the pull request that finishes a task also ticks it here.
 
-**Deadline: 28 December 2026.** Phases 1 to 4 must be done by then. The phases after the deadline wait until it has passed.
+**Deadline: 28 December 2026.** Phases 1 to 5 must be done by then, with the app live on Railway. The phases after the deadline wait until it has passed.
 
 ## Phase 1: Foundation
 
@@ -22,30 +22,33 @@ Finish this phase before any feature.
 - [ ] Save email addresses in lowercase, and make them unique regardless of case
 - [ ] Stop users from deleting their own account
 
-## Phase 3: Accounts and teams
+## Phase 3: Live deployment
+
+Deploy before any feature, so that every later feature goes live as it merges. The settings and the plan limits are in [PRODUCTION.md](PRODUCTION.md).
+
+- [ ] Generate HTTPS links behind Railway's proxy
+- [ ] Build a production Docker image with PHP upload limits for phone photos, and test it locally with 512 MB of memory
+- [ ] Deploy it to Railway with PostgreSQL, from `main` only after CI passes, with the `/up` health check
+- [ ] Set up database backups and minimal monitoring: Railway logs, the health check and an external uptime check
+
+## Phase 4: Accounts, teams and job types
 
 - [ ] Let the Company Admin create Follow-up and Technician accounts with a temporary password, which the user changes at first sign-in
 - [ ] Let the Company Admin manage teams: one Follow-up and their technicians
+- [ ] Let the Company Admin manage job types
 
-## Phase 4: Work orders
+## Phase 5: Work orders
 
 Every new table gets a `tenant_id` and composite foreign keys, as described in SPEC.md.
 
-- [ ] Create, list and view work orders, and edit their details in NEW and ASSIGNED with every edit logged
-- [ ] Assign and reassign a technician, and block moving a technician who has open work orders to another team
-- [ ] Start a work order and submit it with notes and photos, kept on a private disk and served through an authorized route
+- [ ] Create, list and view work orders, and edit their details and team in NEW and ASSIGNED with every change logged
+- [ ] Assign and reassign a technician of the work order's team, and block moving a technician to another team while they have unfinished work orders
+- [ ] Start a work order and submit it with notes and photos, kept in a private Railway Bucket and served through an authorized route
 - [ ] Review a submitted work order: approve it, or return it with a reason for a new submission round
 - [ ] Cancel a work order with a reason
 - [ ] Add a demo seeder with two invented companies
 
-Nobody outside the team tests the app before phase 4 is complete, because until then there is no full work order to try.
-
-## Phase 5: Private staging (after the deadline)
-
-- [ ] Generate HTTPS links behind a hosting proxy
-- [ ] Build a production Docker image that accepts phone photos, and test it locally with 512 MB of memory
-- [ ] Keep photos in S3-compatible storage, because Railway wipes the local disk on every deployment
-- [ ] Deploy it to Railway with its own PostgreSQL database, for the team only
+Nobody outside the team tests the app before phase 5 is complete, because until then there is no full work order to try.
 
 ## Phase 6: Cleanup (after the deadline)
 
@@ -71,12 +74,12 @@ Features planned for later are listed under "Future work" in SPEC.md.
 
 ## Decisions
 
-| Topic            | Decision                                                                                                                | Reason                                                                                                                           |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Database         | PostgreSQL 18 everywhere                                                                                                | A failed migration rolls back completely. It also needs little memory and most hosts offer it.                                   |
-| Docker           | Only the database locally, and an image of the whole app for deployment                                                 | PHP and Vite stay fast and simple on Windows.                                                                                    |
-| Hosting          | Railway, with the app and its database in one project                                                                   | They talk over a private network, and there is one service to manage.                                                            |
-| Folder structure | The default Laravel and Vue starter kit layout, with pages grouped by feature                                           | It is documented and familiar to every Laravel developer.                                                                        |
-| Authorization    | Three fixed roles, checked on the server with middleware and policies                                                   | The permission tables stay unused until a customer needs custom permissions.                                                     |
-| Company data     | One database. Every business table has a `tenant_id`, filtered by a global scope and linked with composite foreign keys | It is the simplest model that keeps companies apart, and tests can prove it. PostgreSQL refuses a link to another company's row. |
-| Photos           | A private local disk until the deadline, then S3-compatible storage                                                     | The local disk needs no account or setup. Railway's disk does not survive a deployment.                                          |
+| Topic            | Decision                                                                                                                                                     | Reason                                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database         | PostgreSQL 18 everywhere                                                                                                                                     | A failed migration rolls back completely. It also needs little memory and most hosts offer it.                                                                                                              |
+| Docker           | Only the database locally, and an image of the whole app for deployment                                                                                      | PHP and Vite stay fast and simple on Windows.                                                                                                                                                               |
+| Hosting          | Railway, with the app and its database in one project, starting on the Free plan                                                                             | They talk over a private network, and there is one service to manage. If the $5 monthly credit runs out, Railway stops the app, so watch the usage and move to Hobby before the deadline if needed.         |
+| Folder structure | The default Laravel and Vue starter kit layout, with pages grouped by feature                                                                                | It is documented and familiar to every Laravel developer.                                                                                                                                                   |
+| Authorization    | Three fixed roles, checked on the server with middleware and policies                                                                                        | The permission tables stay unused until a customer needs custom permissions.                                                                                                                                |
+| Company data     | One database. Every business table has a `tenant_id`, filtered by a global scope and linked with composite foreign keys                                      | It is the simplest model that keeps companies apart, and tests can prove it. PostgreSQL refuses a link to another company's row.                                                                            |
+| Photos           | The local disk in development. In production, a private Railway Bucket: the photo route checks access, then redirects to a link that expires after 5 minutes | On the Free plan, PostgreSQL uses the project's only volume (0.5 GB). A bucket survives deployments, works with Laravel's S3 driver, includes 10 GB-month on the Free plan, and downloads from it are free. |
