@@ -11,7 +11,6 @@ import { useI18n } from 'vue-i18n';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -36,7 +35,7 @@ withDefaults(
 );
 
 const { t } = useI18n();
-const { activeRole, isDemoRoute, navigateToRole } = useWorkspaceNavigation();
+const { activeRole, navigateToRole } = useWorkspaceNavigation();
 
 const roleOptions = computed<
     Array<{
@@ -85,14 +84,6 @@ const currentRoleOption = computed(
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
-            <Badge
-                v-if="isDemoRoute"
-                variant="outline"
-                class="hidden border-amber-300/80 bg-amber-50/80 text-amber-800 lg:inline-flex dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
-            >
-                {{ t('common.demoBadge') }}
-            </Badge>
-
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <Button

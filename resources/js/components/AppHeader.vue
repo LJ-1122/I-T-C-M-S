@@ -33,7 +33,6 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { useLocale } from '@/composables/useLocale';
 import { useWorkspaceNavigation } from '@/composables/useWorkspaceNavigation';
-import { DEMO_PERSONAS, pickText } from '@/data/itcmsDemo';
 import { home } from '@/routes';
 import type { BreadcrumbItem, NavItem, User } from '@/types';
 
@@ -48,25 +47,10 @@ const props = withDefaults(defineProps<Props>(), {
 const page = usePage();
 const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 const { t } = useI18n();
-const { isRtl, locale } = useLocale();
+const { isRtl } = useLocale();
 const { activeRole, roleHref } = useWorkspaceNavigation();
 
-const isAuthenticated = computed(() => Boolean(page.props.auth?.user));
-
-const displayUser = computed<User>(() => {
-    if (page.props.auth?.user) {
-        return page.props.auth.user;
-    }
-    const persona = DEMO_PERSONAS[activeRole.value];
-    return {
-        id: 0,
-        name: pickText(persona.name, locale.value),
-        email: persona.email,
-        email_verified_at: null,
-        created_at: '',
-        updated_at: '',
-    };
-});
+const displayUser = computed<User>(() => page.props.auth.user);
 
 const activeItemStyles =
     'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
@@ -231,10 +215,7 @@ const mainNavItems = computed<NavItem[]>(() => [
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="w-56">
-                            <UserMenuContent
-                                :user="displayUser"
-                                :is-demo="!isAuthenticated"
-                            />
+                            <UserMenuContent :user="displayUser" />
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>

@@ -43,8 +43,7 @@ import type { NavItem } from '@/types';
 const { t } = useI18n();
 const { isRtl } = useLocale();
 const page = usePage();
-const { activeRole, activeTabQuery, isDemoRoute, roleHref } =
-    useWorkspaceNavigation();
+const { activeRole, activeTabQuery, roleHref } = useWorkspaceNavigation();
 
 const isSettingsRoute = computed(() =>
     page.url.split('?')[0].startsWith('/settings'),
@@ -246,7 +245,7 @@ const sectionNavItems = computed<NavItem[]>(() => {
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
-                        <SidebarMenuItem v-if="!isDemoRoute">
+                        <SidebarMenuItem>
                             <SidebarMenuButton
                                 as-child
                                 :is-active="isSettingsRoute"

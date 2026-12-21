@@ -16,7 +16,7 @@ The order of work for TickLink. The product rules are in [SPEC.md](SPEC.md). Eac
 Finish this phase before any feature.
 
 - [x] Name the product TickLink in everything users see, including `docs/PRODUCTION.md` (#16)
-- [ ] Remove `/demo` with its fake data and components, and replace the Welcome page with a minimal TickLink one
+- [x] Remove `/demo` with its fake data and components, and replace the Welcome page with a minimal TickLink one (#18)
 - [ ] Insert the three roles in a migration, define their names in a `CompanyRole` enum, and show only the user's own role in the sidebar
 - [ ] Filter every business table by company with a global scope, and add tenant-aware `exists` and `unique` validation rules
 - [ ] Save email addresses in lowercase, and make them unique regardless of case

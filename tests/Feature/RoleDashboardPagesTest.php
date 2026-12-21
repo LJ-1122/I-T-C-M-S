@@ -54,14 +54,6 @@ class RoleDashboardPagesTest extends TestCase
         return $cases;
     }
 
-    /**
-     * @return array<string, array{string, string}>
-     */
-    public static function demoPages(): array
-    {
-        return self::DASHBOARDS;
-    }
-
     #[DataProvider('ownDashboards')]
     public function test_users_can_open_the_dashboard_of_their_role(string $role, string $route, string $component): void
     {
@@ -102,11 +94,12 @@ class RoleDashboardPagesTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    #[DataProvider('demoPages')]
-    public function test_guests_can_open_the_demo_page(string $route, string $component): void
+    #[TestWith(['/demo'])]
+    #[TestWith(['/demo/company-admin'])]
+    #[TestWith(['/demo/follow-up'])]
+    #[TestWith(['/demo/technician'])]
+    public function test_the_demo_pages_no_longer_exist(string $url): void
     {
-        $this->get(route("demo.{$route}"))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component($component));
+        $this->get($url)->assertNotFound();
     }
 }

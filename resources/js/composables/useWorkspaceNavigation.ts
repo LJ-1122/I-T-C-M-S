@@ -1,16 +1,10 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import dashboardRoutes from '@/routes/dashboard';
-import demoRoutes from '@/routes/demo';
 import type { WorkspaceRole } from '@/types/itcms';
 
 export function useWorkspaceNavigation() {
     const page = usePage();
-
-    const isDemoRoute = computed<boolean>(() => {
-        const current = page.url.split('?')[0];
-        return current.startsWith('/demo') || !page.props.auth?.user;
-    });
 
     const activeRole = computed<WorkspaceRole>(() => {
         const path = page.url.split('?')[0];
@@ -35,17 +29,6 @@ export function useWorkspaceNavigation() {
     function roleHref(role: WorkspaceRole, tab?: string) {
         const options = tab ? { query: { tab } } : undefined;
 
-        if (isDemoRoute.value) {
-            switch (role) {
-                case 'follow_up':
-                    return demoRoutes.followUp(options);
-                case 'technician':
-                    return demoRoutes.technician(options);
-                default:
-                    return demoRoutes.companyAdmin(options);
-            }
-        }
-
         switch (role) {
             case 'follow_up':
                 return dashboardRoutes.followUp(options);
@@ -63,7 +46,6 @@ export function useWorkspaceNavigation() {
     }
 
     return {
-        isDemoRoute,
         activeRole,
         activeTabQuery,
         roleHref,
