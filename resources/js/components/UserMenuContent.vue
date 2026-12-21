@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { Globe, LogIn, LogOut, Settings, UserPlus } from '@lucide/vue';
+import { Globe, LogOut, Settings } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import {
     DropdownMenuGroup,
@@ -9,22 +9,19 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import UserInfo from '@/components/UserInfo.vue';
-import { home, login, logout, register } from '@/routes';
+import { home, logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
 type Props = {
     user: User;
-    isDemo?: boolean;
 };
 
 const handleLogout = () => {
     router.flushAll();
 };
 
-withDefaults(defineProps<Props>(), {
-    isDemo: false,
-});
+defineProps<Props>();
 
 const { t } = useI18n();
 </script>
@@ -37,60 +34,31 @@ const { t } = useI18n();
     </DropdownMenuLabel>
     <DropdownMenuSeparator />
 
-    <template v-if="!isDemo">
-        <DropdownMenuGroup>
-            <DropdownMenuItem :as-child="true">
-                <Link
-                    class="block w-full cursor-pointer"
-                    :href="edit()"
-                    prefetch
-                >
-                    <Settings class="me-2 h-4 w-4" />
-                    {{ t('nav.settings') }}
-                </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem :as-child="true">
-                <Link class="block w-full cursor-pointer" :href="home()">
-                    <Globe class="me-2 h-4 w-4" />
-                    {{ t('nav.publicHome') }}
-                </Link>
-            </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
+    <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">
-            <Link
-                class="block w-full cursor-pointer"
-                :href="logout()"
-                @click="handleLogout"
-                as="button"
-                data-test="logout-button"
-            >
-                <LogOut class="me-2 h-4 w-4" />
-                {{ t('nav.logOut') }}
+            <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
+                <Settings class="me-2 h-4 w-4" />
+                {{ t('nav.settings') }}
             </Link>
         </DropdownMenuItem>
-    </template>
-
-    <template v-else>
-        <DropdownMenuGroup>
-            <DropdownMenuItem :as-child="true">
-                <Link class="block w-full cursor-pointer" :href="home()">
-                    <Globe class="me-2 h-4 w-4" />
-                    {{ t('nav.publicHome') }}
-                </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem :as-child="true">
-                <Link class="block w-full cursor-pointer" :href="login()">
-                    <LogIn class="me-2 h-4 w-4" />
-                    {{ t('nav.signInReal') }}
-                </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem :as-child="true">
-                <Link class="block w-full cursor-pointer" :href="register()">
-                    <UserPlus class="me-2 h-4 w-4" />
-                    {{ t('nav.register') }}
-                </Link>
-            </DropdownMenuItem>
-        </DropdownMenuGroup>
-    </template>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full cursor-pointer" :href="home()">
+                <Globe class="me-2 h-4 w-4" />
+                {{ t('nav.publicHome') }}
+            </Link>
+        </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem :as-child="true">
+        <Link
+            class="block w-full cursor-pointer"
+            :href="logout()"
+            @click="handleLogout"
+            as="button"
+            data-test="logout-button"
+        >
+            <LogOut class="me-2 h-4 w-4" />
+            {{ t('nav.logOut') }}
+        </Link>
+    </DropdownMenuItem>
 </template>

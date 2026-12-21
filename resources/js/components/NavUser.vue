@@ -16,33 +16,13 @@ import {
 import UserInfo from '@/components/UserInfo.vue';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useLocale } from '@/composables/useLocale';
-import { useWorkspaceNavigation } from '@/composables/useWorkspaceNavigation';
-import { DEMO_PERSONAS, pickText } from '@/data/itcmsDemo';
 import type { User } from '@/types';
 
 const page = usePage();
 const { isMobile, state } = useSidebar();
-const { isRtl, locale } = useLocale();
-const { activeRole } = useWorkspaceNavigation();
+const { isRtl } = useLocale();
 
-const isAuthenticated = computed(() => Boolean(page.props.auth?.user));
-
-const displayUser = computed<User>(() => {
-    if (page.props.auth?.user) {
-        return page.props.auth.user;
-    }
-
-    const persona = DEMO_PERSONAS[activeRole.value];
-
-    return {
-        id: 0,
-        name: pickText(persona.name, locale.value),
-        email: persona.email,
-        email_verified_at: null,
-        created_at: '',
-        updated_at: '',
-    };
-});
+const user = computed<User>(() => page.props.auth.user);
 </script>
 
 <template>
@@ -55,7 +35,7 @@ const displayUser = computed<User>(() => {
                         class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                         data-test="sidebar-menu-button"
                     >
-                        <UserInfo :user="displayUser" />
+                        <UserInfo :user="user" />
                         <ChevronsUpDown class="ms-auto size-4" />
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
@@ -73,10 +53,7 @@ const displayUser = computed<User>(() => {
                     align="end"
                     :side-offset="4"
                 >
-                    <UserMenuContent
-                        :user="displayUser"
-                        :is-demo="!isAuthenticated"
-                    />
+                    <UserMenuContent :user="user" />
                 </DropdownMenuContent>
             </DropdownMenu>
         </SidebarMenuItem>

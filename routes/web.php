@@ -21,11 +21,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('dashboard.technician');
 });
 
-Route::prefix('demo')->name('demo.')->group(function () {
-    Route::redirect('/', '/demo/company-admin')->name('index');
-    Route::inertia('company-admin', 'dashboards/CompanyAdmin', ['demoMode' => true])->name('company-admin');
-    Route::inertia('follow-up', 'dashboards/FollowUp', ['demoMode' => true])->name('follow-up');
-    Route::inertia('technician', 'dashboards/Technician', ['demoMode' => true])->name('technician');
-});
-
 require __DIR__.'/settings.php';
