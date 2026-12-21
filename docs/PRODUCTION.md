@@ -40,17 +40,19 @@ Never do this with real users. Password reset links are logged the same way, so 
 
 The app starts on the Free plan. Its limits shape the setup:
 
-| Limit          | Free plan                                                                                                                    | What it means for TickLink                                                                                                  |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Memory         | 0.5 GB per service                                                                                                           | The Docker image is tested locally with 512 MB.                                                                             |
-| Usage          | $5 of credit a month, which does not roll over                                                                               | When it runs out, Railway stops the app. Check the usage every week, and move to Hobby before 28 December if it runs short. |
-| Volumes        | One volume of 0.5 GB per project                                                                                             | PostgreSQL keeps its data on it, so photos go to a bucket.                                                                  |
-| Buckets        | Private and S3-compatible, 10 GB-month included, free downloads                                                              | Work order photos. A photo route checks access, then redirects to a link that expires after 5 minutes.                      |
-| Sleeping       | A service sleeps 5 to 10 minutes after its last outbound traffic. The first request wakes it, and it may get a 502 response. | The first visit after a quiet period is slow.                                                                               |
-| Health checks  | A sleeping service is checked only during a deployment                                                                       | An external uptime check covers the rest of the time.                                                                       |
-| Logs           | Kept for 3 days                                                                                                              | Copy any log you need to keep longer.                                                                                       |
-| Custom domains | None                                                                                                                         | `APP_URL` is the Railway domain.                                                                                            |
-| Uploads        | A request body must finish uploading within 5 minutes. The docs state no size limit.                                         | PHP's limits in the Docker image decide the size: each photo can be up to 10 MB.                                            |
+| Limit          | Free plan                                                                                                                    | What it means for TickLink                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Memory         | 0.5 GB per service                                                                                                           | The Docker image is tested locally with 512 MB.                                                        |
+| Usage          | $5 of credit a month, which does not roll over                                                                               | When it runs out, Railway stops the app. Check the usage every week.                                   |
+| Volumes        | One volume of 0.5 GB per project                                                                                             | PostgreSQL keeps its data on it, so photos go to a bucket.                                             |
+| Buckets        | Private and S3-compatible, 10 GB-month included, free downloads                                                              | Work order photos. A photo route checks access, then redirects to a link that expires after 5 minutes. |
+| Sleeping       | A service sleeps 5 to 10 minutes after its last outbound traffic. The first request wakes it, and it may get a 502 response. | The first visit after a quiet period is slow.                                                          |
+| Health checks  | A sleeping service is checked only during a deployment                                                                       | An external uptime check covers the rest of the time.                                                  |
+| Logs           | Kept for 3 days                                                                                                              | Copy any log you need to keep longer.                                                                  |
+| Custom domains | None                                                                                                                         | `APP_URL` is the Railway domain.                                                                       |
+| Uploads        | A request body must finish uploading within 5 minutes. The docs state no size limit.                                         | PHP's limits in the Docker image decide the size: each photo can be up to 10 MB.                       |
+
+For the submission and demo week, upgrade to the Hobby plan, so the app does not sleep and no usage limit can stop it. Go back to the Free plan afterwards.
 
 ## Deploying
 
