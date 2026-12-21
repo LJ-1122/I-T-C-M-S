@@ -78,20 +78,21 @@ const ar: MessageSchema = {
         login: {
             metaTitle: 'تسجيل الدخول',
             title: 'تسجيل الدخول إلى TickLink',
-            description:
-                'أدخل بيانات مؤسستك للوصول إلى مساحة عمل إدارة مقاولي الاتصالات.',
-            emailLabel: 'البريد الإلكتروني للعمل',
+            description: 'أدخل بريدك الإلكتروني وكلمة المرور.',
+            emailLabel: 'البريد الإلكتروني',
             emailPlaceholder: "name{'@'}company.com",
             passwordLabel: 'كلمة المرور',
-            passwordPlaceholder: 'أدخل كلمة المرور',
+            passwordPlaceholder: 'كلمة المرور',
             forgotPassword: 'هل نسيت كلمة المرور؟',
-            rememberMe: 'تذكر جلسة الدخول',
-            submit: 'الدخول إلى مساحة العمل',
-            noAccount: 'هل تسجل شركة مقاولات جديدة؟',
-            registerLink: 'تسجيل حساب شركة',
-            roleNoteTitle: 'صلاحيات حسب الدور',
-            roleNoteBody:
-                'يتم تحميل واجهة مدير الشركة أو مكتب المتابعة أو الفني الميداني تلقائياً وفق دورك المصرح به.',
+            rememberMe: 'تذكرني',
+            submit: 'تسجيل الدخول',
+            noAccount: 'هل تسجّل شركة جديدة؟',
+            registerLink: 'سجّل شركتك',
+        },
+        passkey: {
+            signIn: 'تسجيل الدخول بمفتاح المرور',
+            loading: 'جارٍ التحقق من مفتاح المرور...',
+            separator: 'أو تابع بالبريد الإلكتروني',
         },
         register: {
             metaTitle: 'تسجيل شركة مقاولات',

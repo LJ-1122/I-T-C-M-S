@@ -79,20 +79,21 @@ const en = {
         login: {
             metaTitle: 'Sign in',
             title: 'Sign in to TickLink',
-            description:
-                'Enter your organizational credentials to access your telecom contractor workspace.',
-            emailLabel: 'Work Email Address',
+            description: 'Enter your email address and password.',
+            emailLabel: 'Email address',
             emailPlaceholder: "name{'@'}company.com",
             passwordLabel: 'Password',
-            passwordPlaceholder: 'Enter your password',
-            forgotPassword: 'Forgot password?',
-            rememberMe: 'Keep me signed in',
-            submit: 'Sign in to Workspace',
-            noAccount: 'Onboarding a new contractor company?',
+            passwordPlaceholder: 'Password',
+            forgotPassword: 'Forgot your password?',
+            rememberMe: 'Remember me',
+            submit: 'Sign in',
+            noAccount: 'Registering a new company?',
             registerLink: 'Register your company',
-            roleNoteTitle: 'Role-Scoped Access',
-            roleNoteBody:
-                'Your workspace automatically loads Company Admin, Follow-up, or Technician views based on your assigned organizational role.',
+        },
+        passkey: {
+            signIn: 'Sign in with a passkey',
+            loading: 'Checking your passkey...',
+            separator: 'Or continue with email',
         },
         register: {
             metaTitle: 'Company Registration',
