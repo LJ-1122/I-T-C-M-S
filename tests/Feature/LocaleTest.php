@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CompanyRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -47,7 +48,7 @@ class LocaleTest extends TestCase
 
     public function test_locale_persists_from_cookie_without_session_and_applies_to_authenticated_pages(): void
     {
-        $user = User::factory()->withRole('company_admin')->create();
+        $user = User::factory()->withRole(CompanyRole::CompanyAdmin)->create();
 
         $dashboardResponse = $this->actingAs($user)
             ->withUnencryptedCookie('locale', 'ar')

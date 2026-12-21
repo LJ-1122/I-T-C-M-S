@@ -12,11 +12,8 @@ class DashboardController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        return match ($request->user()?->role?->name) {
-            'company_admin' => to_route('dashboard.company-admin'),
-            'follow_up' => to_route('dashboard.follow-up'),
-            'technician' => to_route('dashboard.technician'),
-            default => abort(403, __('auth.forbidden')),
-        };
+        $role = $request->user()?->companyRole() ?? abort(403, __('auth.forbidden'));
+
+        return to_route($role->dashboardRoute());
     }
 }

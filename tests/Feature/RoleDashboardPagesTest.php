@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CompanyRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -57,11 +58,12 @@ class RoleDashboardPagesTest extends TestCase
     #[DataProvider('ownDashboards')]
     public function test_users_can_open_the_dashboard_of_their_role(string $role, string $route, string $component): void
     {
-        $this->actingAs(User::factory()->withRole($role)->create())
+        $this->actingAs(User::factory()->withRole(CompanyRole::from($role))->create())
             ->get(route("dashboard.{$route}"))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component($component)
+                ->where('auth.role', $role)
                 ->missing('auth.user.role')
             );
     }
@@ -69,7 +71,7 @@ class RoleDashboardPagesTest extends TestCase
     #[DataProvider('otherDashboards')]
     public function test_users_cannot_open_the_dashboard_of_another_role(string $role, string $route): void
     {
-        $this->actingAs(User::factory()->withRole($role)->create())
+        $this->actingAs(User::factory()->withRole(CompanyRole::from($role))->create())
             ->get(route("dashboard.{$route}"))
             ->assertForbidden();
     }
@@ -78,7 +80,7 @@ class RoleDashboardPagesTest extends TestCase
     #[TestWith(['ar', 'غير مصرح لك بفتح هذه الصفحة.'])]
     public function test_the_forbidden_message_uses_the_current_language(string $locale, string $message): void
     {
-        $this->actingAs(User::factory()->withRole('technician')->create())
+        $this->actingAs(User::factory()->withRole(CompanyRole::Technician)->create())
             ->withSession(['locale' => $locale])
             ->get(route('dashboard.company-admin'))
             ->assertForbidden()

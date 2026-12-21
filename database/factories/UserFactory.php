@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\CompanyRole;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
@@ -54,15 +55,12 @@ class UserFactory extends Factory
     }
 
     /**
-     * Give the user one of the system roles, such as company_admin.
+     * Give the user one of the system roles, which a migration creates.
      */
-    public function withRole(string $name): static
+    public function withRole(CompanyRole $role): static
     {
         return $this->state(fn (array $attributes) => [
-            'role_id' => Role::query()->firstOrCreate(
-                ['name' => $name],
-                ['display_name' => Str::headline($name), 'is_system' => true],
-            )->id,
+            'role_id' => Role::query()->where('name', $role->value)->value('id'),
         ]);
     }
 

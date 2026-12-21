@@ -1,21 +1,13 @@
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import dashboardRoutes from '@/routes/dashboard';
-import type { WorkspaceRole } from '@/types/itcms';
+import type { CompanyRole } from '@/types';
 
 export function useWorkspaceNavigation() {
     const page = usePage();
 
-    const activeRole = computed<WorkspaceRole>(() => {
-        const path = page.url.split('?')[0];
-        if (path.includes('follow-up')) {
-            return 'follow_up';
-        }
-        if (path.includes('technician')) {
-            return 'technician';
-        }
-        return 'company_admin';
-    });
+    // The server shares the signed-in user's own role, and only that one.
+    const activeRole = computed<CompanyRole | null>(() => page.props.auth.role);
 
     const activeTabQuery = computed<string | null>(() => {
         const queryIndex = page.url.indexOf('?');
@@ -26,7 +18,7 @@ export function useWorkspaceNavigation() {
         return params.get('tab');
     });
 
-    function roleHref(role: WorkspaceRole, tab?: string) {
+    function roleHref(role: CompanyRole, tab?: string) {
         const options = tab ? { query: { tab } } : undefined;
 
         switch (role) {
@@ -39,16 +31,9 @@ export function useWorkspaceNavigation() {
         }
     }
 
-    function navigateToRole(role: WorkspaceRole, tab?: string): void {
-        router.visit(roleHref(role, tab).url, {
-            preserveScroll: true,
-        });
-    }
-
     return {
         activeRole,
         activeTabQuery,
         roleHref,
-        navigateToRole,
     };
 }

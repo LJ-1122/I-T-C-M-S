@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CompanyRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -70,13 +71,23 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Whether the user has the given role, such as company_admin.
-     *
-     * This queries instead of loading the relation, so the role is not added
-     * to the user data that Inertia shares with the browser.
+     * The role loaded by companyRole(), kept so that it is read only once.
      */
-    public function hasRole(string $name): bool
+    private ?CompanyRole $companyRole = null;
+
+    /**
+     * The user's company role, or null for a role that is not one of the three.
+     *
+     * This reads only the role's name instead of loading the relation, so the
+     * role is not added to the user data that Inertia shares with the browser.
+     */
+    public function companyRole(): ?CompanyRole
     {
-        return $this->role()->where('name', $name)->exists();
+        return $this->companyRole ??= CompanyRole::tryFrom((string) $this->role()->value('name'));
+    }
+
+    public function hasRole(CompanyRole $role): bool
+    {
+        return $this->companyRole() === $role;
     }
 }

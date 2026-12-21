@@ -27,6 +27,7 @@ TickLink is a multi-tenant SaaS for telecom contracting companies. Users only se
 - Call a job a work order: `WorkOrder` and `work_orders`. Laravel's queue already owns `jobs`.
 - Store times in UTC and show them in Asia/Amman.
 - Authorize on the server with middleware or policies. Hiding a button is not protection.
+- Name roles with the `CompanyRole` enum, never as text such as `'company_admin'`.
 - Add every text to both `resources/js/i18n/locales/en.ts` and `ar.ts`. Write `@` as `{'@'}` there, or the page breaks.
 - Arabic is right to left: use logical classes such as `ms-4` and `text-start`, not `ml-4` and `text-left`.
 - PostgreSQL compares text case-sensitively. Use `whereLike` for searches.
