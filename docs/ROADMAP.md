@@ -21,7 +21,7 @@ Finish this phase before any feature.
 - [x] Translate the login page into English and Arabic (#20)
 - [x] Filter every business table by company with a global scope, and add tenant-aware `exists` and `unique` validation rules (#21)
 - [x] Save email addresses in lowercase, and make them unique regardless of case (#22)
-- [ ] Stop users from deleting their own account
+- [x] Stop users from deleting their own account (#23)
 
 ## Phase 3: Live deployment
 
