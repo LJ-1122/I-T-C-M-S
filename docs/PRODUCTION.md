@@ -26,11 +26,11 @@ Sessions, cache and the queue already use the database by default, so they need 
 
 | Variables                  | When                                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `MAIL_*`                   | Phase 3, with real email. See the next section.                                                                         |
-| `FILESYSTEM_DISK`, `AWS_*` | Phase 4, with work order photos.                                                                                        |
+| `MAIL_*`                   | Phase 7, with real email. See the next section.                                                                         |
+| `FILESYSTEM_DISK`, `AWS_*` | Phase 5, when photos move to S3-compatible storage.                                                                     |
 | `VITE_APP_NAME`            | Only to change the name in page titles. It is read by `npm run build`, so setting it on a running server has no effect. |
 
-## Email before phase 3
+## Email before phase 7
 
 A new account must confirm its email address before it can open the dashboard, and no real email is sent yet. On the private staging server only, set `LOG_LEVEL` to `debug` and copy the confirmation link from the logs.
 
