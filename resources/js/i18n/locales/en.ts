@@ -1,6 +1,6 @@
 const en = {
     common: {
-        appName: 'ITCMS',
+        appName: 'TickLink',
         appFullName: 'Internal Telecom Contractor Management System',
         language: 'Language',
         switchLanguage: 'Switch language',
@@ -119,7 +119,7 @@ const en = {
             badge: 'Internal Telecom Operations & Contractor Control',
             title: 'Structured control for telecom contractors, sites, and SLAs.',
             subtitle:
-                'ITCMS centralizes vendor qualification, field dispatch, milestone verification, and compliance oversight across regional telecom infrastructure teams.',
+                'TickLink centralizes vendor qualification, field dispatch, milestone verification, and compliance oversight across regional telecom infrastructure teams.',
             primaryCtaAuthenticated: 'Go to Dashboard',
             primaryCtaGuest: 'Sign in to Platform',
             secondaryCta: 'Explore Interactive Demo',
@@ -245,7 +245,7 @@ const en = {
                         'Clean Light Enterprise public presentation paired with configurable Light, Dark, and System workspace themes.',
                 },
             },
-            ctaTitle: 'Ready to explore the ITCMS workspace?',
+            ctaTitle: 'Ready to explore the TickLink workspace?',
             ctaSubtitle:
                 'Sign in with your organizational credentials or launch the interactive role-based MVP preview.',
             ctaPrimary: 'Sign in',
@@ -256,18 +256,19 @@ const en = {
         footer: {
             description:
                 'Internal Telecom Contractor Management System — unified contractor governance, field coordination, and SLA oversight.',
-            copyright: '© {year} ITCMS. Internal Telecom Operations Platform.',
+            copyright:
+                '© {year} TickLink. Internal Telecom Operations Platform.',
             platformLinks: 'Platform',
             accessLinks: 'Access',
         },
     },
     auth: {
-        backToLanding: 'Back to ITCMS Overview',
+        backToLanding: 'Back to TickLink Overview',
         previewRolesCta:
             'Or preview interactive role dashboards without signing in',
         login: {
             metaTitle: 'Sign in',
-            title: 'Sign in to ITCMS',
+            title: 'Sign in to TickLink',
             description:
                 'Enter your organizational credentials to access your telecom contractor workspace.',
             emailLabel: 'Work Email Address',
@@ -292,7 +293,7 @@ const en = {
             invitationCodeLabel: 'Invitation Code',
             invitationCodePlaceholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
             invitationCodeHint:
-                'Enter the invitation code you received from the ITCMS team.',
+                'Enter the invitation code you received from the TickLink team.',
             companySectionTitle: 'Company Information',
             companyNameLabel: 'Company Name',
             companyNamePlaceholder: 'e.g. Horizon Telecom Contracting Co.',
@@ -312,7 +313,7 @@ const en = {
             confirmPasswordLabel: 'Confirm Password',
             confirmPasswordPlaceholder: 'Re-enter password',
             submit: 'Register Company & Admin Account',
-            alreadyRegistered: 'Already registered with ITCMS?',
+            alreadyRegistered: 'Already registered with TickLink?',
             loginLink: 'Sign in instead',
         },
     },
