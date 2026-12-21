@@ -84,21 +84,21 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 
 ## Work order life cycle
 
-| From                                 | To          | Who                                        | Condition                                                          |
-| ------------------------------------ | ----------- | ------------------------------------------ | ------------------------------------------------------------------ |
-| NEW                                  | ASSIGNED    | Company Admin, or the team's Follow-up     | Assign a technician                                                |
-| ASSIGNED, IN_PROGRESS                | ASSIGNED    | Company Admin, or the team's Follow-up     | Reassign to another technician                                     |
-| ASSIGNED                             | IN_PROGRESS | The assigned technician                    | Presses Start                                                      |
-| IN_PROGRESS                          | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the current round                  |
-| SUBMITTED                            | APPROVED    | The team's Follow-up, or the Company Admin | Final                                                              |
-| SUBMITTED                            | RETURNED    | The team's Follow-up, or the Company Admin | Reason required                                                    |
-| RETURNED                             | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the new round                      |
-| RETURNED                             | RETURNED    | Company Admin, or the team's Follow-up     | Reassign to another technician, who does the rework in a new round |
-| NEW, ASSIGNED, IN_PROGRESS, RETURNED | CANCELLED   | Company Admin, or the team's Follow-up     | Final, reason required                                             |
+| From                                 | To          | Who                                        | Condition                                                |
+| ------------------------------------ | ----------- | ------------------------------------------ | -------------------------------------------------------- |
+| NEW                                  | ASSIGNED    | Company Admin, or the team's Follow-up     | Assign a technician                                      |
+| ASSIGNED, IN_PROGRESS                | ASSIGNED    | Company Admin, or the team's Follow-up     | Reassign to another technician                           |
+| ASSIGNED                             | IN_PROGRESS | The assigned technician                    | Presses Start                                            |
+| IN_PROGRESS                          | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the current round        |
+| SUBMITTED                            | APPROVED    | The team's Follow-up, or the Company Admin | Final                                                    |
+| SUBMITTED                            | RETURNED    | The team's Follow-up, or the Company Admin | Reason required                                          |
+| RETURNED                             | SUBMITTED   | The assigned technician                    | Notes and at least one photo in the new round            |
+| RETURNED                             | RETURNED    | Company Admin, or the team's Follow-up     | Reassign to another technician, who starts a fresh round |
+| NEW, ASSIGNED, IN_PROGRESS, RETURNED | CANCELLED   | Company Admin, or the team's Follow-up     | Final, reason required                                   |
 
 - The server refuses every other transition.
 - A work order has one technician. Several technicians is future work.
-- The technician must belong to the work order's team. To use a technician of another team, the Company Admin first changes the work order's team, then assigns. The team can change only in NEW and ASSIGNED, and the change is written to the history.
+- The technician must belong to the work order's team. To use a technician of another team, the Company Admin first changes the work order's team, then assigns. The team can change only in NEW and ASSIGNED. In ASSIGNED, the Company Admin picks a technician of the new team in the same step, and the status stays ASSIGNED. One history entry records both the team and the technician change.
 - Every transition and reassignment writes a history row: from, to, user, time and reason. A reassignment also records the previous and the new technician.
 - Two people acting on the same work order at once cannot both succeed: each transition locks the row and checks the current status.
 
@@ -110,9 +110,11 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 
 ## Photos and submission rounds
 
-- Notes and photos belong to a submission round. Start opens round 1. RETURNED opens the next round, and so does reassigning a RETURNED work order, for the new technician.
+- Notes and photos belong to a submission round. Start opens round 1, and RETURNED opens the next round.
+- Reassigning in IN_PROGRESS or RETURNED closes the previous technician's unsubmitted round as **abandoned**. Its photos are kept and shown to the Company Admin and the Follow-up in the work order's history, and it never counts as a submission. The new technician starts a fresh, empty round.
 - The technician may add and delete photos of the current round until it is submitted.
 - A submitted round is frozen. Earlier rounds, with their notes and photos, stay visible.
+- Photos are never deleted automatically.
 - Each photo is an image of up to 10 MB, so that phone photos of 3 to 8 MB fit.
 
 ## Settings
@@ -134,11 +136,6 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 - Approval levels per job type, with a snapshot saved on each work order when it is created.
 - Invitation links for staff accounts, which need real email.
 - Deactivating accounts instead of deleting them.
-
-## Open questions
-
-1. **An unsubmitted round when the technician changes.** Reassigning in IN_PROGRESS or RETURNED leaves the photos that the previous technician added to a round they never submitted. Are they kept in that round, closed, or deleted?
-2. **Changing the team in ASSIGNED.** The assigned technician belongs to the old team. Proposal: the Company Admin picks a technician of the new team in the same step, and the work order stays ASSIGNED.
 
 ## Use case diagram
 
