@@ -9,7 +9,7 @@ The order of work for TickLink. The product rules are in [SPEC.md](SPEC.md). Eac
 - [x] Send each user to the dashboard of their role (#9)
 - [x] Use PostgreSQL in development, tests and CI (#10)
 - [x] Document the production environment settings and set the application name (#12)
-- [x] Write the product specification and the use case diagram
+- [x] Write the product specification and the use case diagram (#14)
 
 ## Phase 2: Clean base
 
