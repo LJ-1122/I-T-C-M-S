@@ -17,7 +17,7 @@ Finish this phase before any feature.
 
 - [x] Name the product TickLink in everything users see, including `docs/PRODUCTION.md` (#16)
 - [x] Remove `/demo` with its fake data and components, and replace the Welcome page with a minimal TickLink one (#18)
-- [x] Insert the three roles in a migration, define their names in a `CompanyRole` enum, and show only the user's own role in the sidebar
+- [x] Insert the three roles in a migration, define their names in a `CompanyRole` enum, and show only the user's own role in the sidebar (#19)
 - [ ] Translate the login page into English and Arabic
 - [ ] Filter every business table by company with a global scope, and add tenant-aware `exists` and `unique` validation rules
 - [ ] Save email addresses in lowercase, and make them unique regardless of case
