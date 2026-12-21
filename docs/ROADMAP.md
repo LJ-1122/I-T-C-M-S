@@ -55,7 +55,7 @@ Nobody outside the team tests the app before phase 5 is complete, because until 
 ## Phase 6: Cleanup (after the deadline)
 
 - [ ] Pin the Node version in `package.json` and the Docker image
-- [ ] Remove the starter kit installer, and then the `--no-scripts` rule in CLAUDE.md
+- [ ] Remove the starter kit installer, and then the `--no-scripts` rule
 - [ ] Delete the `Permission` model and `Role::permissions()`, and keep the tables
 - [ ] Show a neutral message when an email address is already taken
 - [ ] Share only the user fields that the pages need
