@@ -3,12 +3,17 @@
 namespace App\Models;
 
 use App\Enums\CompanyRole;
+use App\Tenancy\CurrentTenant;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -89,5 +94,33 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function hasRole(CompanyRole $role): bool
     {
         return $this->companyRole() === $role;
+    }
+
+    /**
+     * Only the users of the current company. The users table has no global
+     * scope, because one on the sign-in model breaks loading the signed-in
+     * user, so every list of users must use this filter.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inCurrentTenant(Builder $query): void
+    {
+        $query->where($this->qualifyColumn('tenant_id'), app(CurrentTenant::class)->id());
+    }
+
+    /**
+     * A user in a URL, such as /staff/{user}, must belong to the current
+     * company. Another company's user gives 404.
+     *
+     * @param  Model|Relation<self, Model, mixed>  $query
+     * @param  mixed  $value
+     * @param  string|null  $field
+     * @return Builder<self>|Relation<self, Model, mixed>
+     */
+    public function resolveRouteBindingQuery($query, $value, $field = null)
+    {
+        return parent::resolveRouteBindingQuery($query, $value, $field)
+            ->where($this->qualifyColumn('tenant_id'), app(CurrentTenant::class)->id());
     }
 }

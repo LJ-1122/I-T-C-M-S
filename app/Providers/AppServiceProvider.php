@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request or queued job, so a company set with run()
+        // never carries over to the next one.
+        $this->app->scoped(CurrentTenant::class);
     }
 
     /**

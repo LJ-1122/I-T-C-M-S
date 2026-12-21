@@ -9,5 +9,7 @@ parameters:
         - config/
         - database/
         - routes/
+        # Analyses BelongsToTenant through its test model until a business model uses it.
+        - tests/Fixtures/
 
     level: 7

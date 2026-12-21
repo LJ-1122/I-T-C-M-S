@@ -26,14 +26,14 @@ TickLink is a SaaS for telecom contracting companies. Many companies use one ins
 
 How the code enforces it:
 
-| Part               | Rule                                                                                                                                                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Business tables    | Every one has a `tenant_id`. A global scope filters by the signed-in user's company and fills `tenant_id` on create. `tenant_id` is never fillable.                                                                           |
-| No signed-in user  | The scope fails closed: it throws an error when no company is set. Commands, queued work and seeders must name a company or opt out explicitly.                                                                               |
-| The `users` table  | No global scope, because one on the sign-in model breaks loading the signed-in user. Filter users by company explicitly, and test every user lookup, such as choosing a technician.                                           |
-| Validation         | `exists` and `unique` rules skip the global scope. Use the tenant-aware rules, which add the `tenant_id` condition.                                                                                                           |
-| Links between rows | A table that points to another company-owned row uses a composite foreign key, such as `(tenant_id, team_id)` to `teams (tenant_id, id)`. PostgreSQL then refuses a link to another company's row, even if the PHP has a bug. |
-| Photos             | Private storage, never public: the local disk in development, and a private Railway Bucket in production. A route serves each photo only after checking that the user may see its work order.                                 |
+| Part               | Rule                                                                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Business tables    | Every business model uses the `BelongsToTenant` trait. Its global scope filters by the current company, it fills `tenant_id` on create, and it refuses a row for another company or a move to another company. `tenant_id` is never fillable. |
+| No signed-in user  | `CurrentTenant` fails closed: it throws an error when no company is set. Commands, queued work and seeders set a company with `CurrentTenant::run()`.                                                                                         |
+| The `users` table  | No global scope, because one on the sign-in model breaks loading the signed-in user. Lists use `User::query()->inCurrentTenant()`, and a user in a URL gives 404 outside the company. Test every user lookup, such as choosing a technician.  |
+| Validation         | `exists` and `unique` rules skip the global scope. Use `TenantRule::exists()` and `TenantRule::unique()`, which add the `tenant_id` condition.                                                                                                |
+| Links between rows | A table that points to another company-owned row uses a composite foreign key, such as `(tenant_id, team_id)` to `teams (tenant_id, id)`. PostgreSQL then refuses a link to another company's row, even if the PHP has a bug.                 |
+| Photos             | Private storage, never public: the local disk in development, and a private Railway Bucket in production. A route serves each photo only after checking that the user may see its work order.                                                 |
 
 One accepted exception: an email address is unique across the whole platform, because sign-in has no company field. A neutral "email taken" message is planned so that it does not reveal that the address exists in another company.
 
@@ -60,6 +60,8 @@ The `permissions` and `role_permissions` tables stay unused until a customer nee
 
 - **404** for any record outside the user's visibility: another company's record, another team's work order for a Follow-up, or a work order not assigned to the technician.
 - **403** when the user can see the record but may not perform the action.
+
+The tenant scope gives the 404 for another company. Within a company, policies give it: they return `Response::denyAsNotFound()` for a record the user may not see, and a normal deny for an action they may not take.
 
 ## Staff accounts
 
