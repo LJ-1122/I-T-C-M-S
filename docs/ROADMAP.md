@@ -19,7 +19,7 @@ Finish this phase before any feature.
 - [x] Remove `/demo` with its fake data and components, and replace the Welcome page with a minimal TickLink one (#18)
 - [x] Insert the three roles in a migration, define their names in a `CompanyRole` enum, and show only the user's own role in the sidebar (#19)
 - [x] Translate the login page into English and Arabic (#20)
-- [ ] Filter every business table by company with a global scope, and add tenant-aware `exists` and `unique` validation rules
+- [x] Filter every business table by company with a global scope, and add tenant-aware `exists` and `unique` validation rules (#21)
 - [ ] Save email addresses in lowercase, and make them unique regardless of case
 - [ ] Stop users from deleting their own account
 

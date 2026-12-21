@@ -20,10 +20,12 @@ TickLink is a multi-tenant SaaS for telecom contracting companies. Users only se
 ## Rules
 
 - Run `composer update` and `composer require` with `--no-scripts`, then `php artisan package:discover`. The update hook starts the starter kit installer, which can delete login features.
-- Every business table gets a `tenant_id` and the tenant scope, and points to other company rows with composite foreign keys. Take the company from the signed-in user, never from the request, and test that one company cannot reach another's records.
-- `exists` and `unique` validation rules skip the tenant scope. Add the `tenant_id` condition to them.
-- The `users` table has no global scope, because one breaks sign-in. Filter users by company explicitly.
-- Return 404 for a record outside the user's visibility, and 403 for an action the user may not take on a record they can see.
+- Every business model uses the `BelongsToTenant` trait, and its table gets `unique(['tenant_id', 'id'])` and composite foreign keys to other company rows. Take the company from the signed-in user, never from the request, and test that one company cannot reach another's records. `Tests\Concerns\CreatesTenants` has the helpers.
+- Validate IDs and unique values with `TenantRule::exists()` and `TenantRule::unique()`. Plain `exists` and `unique` rules skip the tenant scope.
+- The `users` table has no global scope, because one breaks sign-in. List users with `User::query()->inCurrentTenant()`.
+- Commands, seeders and queued jobs have no signed-in user: wrap tenant code in `app(CurrentTenant::class)->run($tenant, ...)`. Seeders that create business rows must not use `WithoutModelEvents`, because the trait fills `tenant_id` in a model event.
+- `DB::table()` and raw queries skip the tenant scope: on business tables, add the `tenant_id` condition yourself. Use `withoutGlobalScope(TenantScope::class)` only in platform code, such as operator commands.
+- Visibility within a company is decided by policies: return `Response::denyAsNotFound()` when the user may not see the record, such as another team's work order or one not assigned to the technician, and a normal deny (403) when they can see it but may not act.
 - Call a job a work order: `WorkOrder` and `work_orders`. Laravel's queue already owns `jobs`.
 - Store times in UTC and show them in Asia/Amman.
 - Authorize on the server with middleware or policies. Hiding a button is not protection.
