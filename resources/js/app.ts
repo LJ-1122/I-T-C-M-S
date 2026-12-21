@@ -6,7 +6,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
-const appName = import.meta.env.VITE_APP_NAME || 'ITCMS';
+const appName = import.meta.env.VITE_APP_NAME || 'TickLink';
 
 function initializeLocaleSync(): void {
     router.on('success', (event) => {

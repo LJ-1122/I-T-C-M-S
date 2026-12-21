@@ -8,7 +8,7 @@ This repository is public. Enter real values in the hosting provider's settings,
 
 | Variable                | Value                              | Why                                                                                                                                  |
 | ----------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `APP_NAME`              | `ITCMS`                            | Page titles, the email sender name and the name of the session cookie. Changing it signs everyone out.                               |
+| `APP_NAME`              | `TickLink`                         | Page titles, the email sender name and the name of the session cookie. Changing it signs everyone out.                               |
 | `APP_ENV`               | `production`                       | Turns on the strong password rules and blocks commands that wipe the database. Use it for staging too.                               |
 | `APP_DEBUG`             | `false`                            | With `true`, an error page can show passwords and keys to any visitor.                                                               |
 | `APP_KEY`               | A new key, different in each place | Encrypts cookies and two-factor secrets. Print one with `php artisan key:generate --show`, and keep a copy in a password manager.    |

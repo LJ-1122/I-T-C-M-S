@@ -2,7 +2,7 @@ import type { MessageSchema } from './en';
 
 const ar: MessageSchema = {
     common: {
-        appName: 'ITCMS',
+        appName: 'TickLink',
         appFullName: 'نظام إدارة مقاولي الاتصالات الداخلي',
         language: 'اللغة',
         switchLanguage: 'تبديل اللغة',
@@ -120,7 +120,7 @@ const ar: MessageSchema = {
             badge: 'إدارة عمليات الاتصالات الداخلية والرقابة على المقاولين',
             title: 'تحكم مؤسسي متكامل لمقاولي الاتصالات والمواقع ومستويات الخدمة.',
             subtitle:
-                'يوحّد نظام ITCMS تأهيل الموردين، وتوجيه الفرق الميدانية، واعتماد المراحل التنفيذية، ومتابعة الامتثال عبر فرق البنية التحتية للاتصالات.',
+                'يوحّد نظام TickLink تأهيل الموردين، وتوجيه الفرق الميدانية، واعتماد المراحل التنفيذية، ومتابعة الامتثال عبر فرق البنية التحتية للاتصالات.',
             primaryCtaAuthenticated: 'الانتقال إلى لوحة التحكم',
             primaryCtaGuest: 'تسجيل الدخول إلى المنصة',
             secondaryCta: 'استعراض المعاينة التفاعلية',
@@ -245,7 +245,7 @@ const ar: MessageSchema = {
                         'واجهة عامة بهوية مؤسسية فاتحة إلى جانب دعم المظهر الفاتح والداكن وتلقائي النظام داخل التطبيق.',
                 },
             },
-            ctaTitle: 'هل أنت مستعد لاستكشاف مساحة عمل ITCMS؟',
+            ctaTitle: 'هل أنت مستعد لاستكشاف مساحة عمل TickLink؟',
             ctaSubtitle:
                 'سجّل الدخول ببيانات مؤسستك أو افتح المعاينة التفاعلية للوحات الأدوار مباشرة.',
             ctaPrimary: 'تسجيل الدخول',
@@ -256,17 +256,17 @@ const ar: MessageSchema = {
         footer: {
             description:
                 'نظام إدارة مقاولي الاتصالات الداخلي — حوكمة موحدة للمقاولين وتنسيق ميداني ومتابعة لمستويات الخدمة.',
-            copyright: '© {year} ITCMS. منصة عمليات الاتصالات الداخلية.',
+            copyright: '© {year} TickLink. منصة عمليات الاتصالات الداخلية.',
             platformLinks: 'المنصة',
             accessLinks: 'الوصول',
         },
     },
     auth: {
-        backToLanding: 'العودة إلى صفحة ITCMS الرئيسية',
+        backToLanding: 'العودة إلى صفحة TickLink الرئيسية',
         previewRolesCta: 'أو استعرض لوحات الأدوار التفاعلية دون تسجيل دخول',
         login: {
             metaTitle: 'تسجيل الدخول',
-            title: 'تسجيل الدخول إلى ITCMS',
+            title: 'تسجيل الدخول إلى TickLink',
             description:
                 'أدخل بيانات مؤسستك للوصول إلى مساحة عمل إدارة مقاولي الاتصالات.',
             emailLabel: 'البريد الإلكتروني للعمل',
@@ -290,7 +290,8 @@ const ar: MessageSchema = {
             optional: 'اختياري',
             invitationCodeLabel: 'رمز الدعوة',
             invitationCodePlaceholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
-            invitationCodeHint: 'أدخل رمز الدعوة الذي استلمته من فريق ITCMS.',
+            invitationCodeHint:
+                'أدخل رمز الدعوة الذي استلمته من فريق TickLink.',
             companySectionTitle: 'بيانات الشركة',
             companyNameLabel: 'اسم الشركة',
             companyNamePlaceholder: 'مثال: شركة الأفق لمقاولات الاتصالات',
@@ -310,7 +311,7 @@ const ar: MessageSchema = {
             confirmPasswordLabel: 'تأكيد كلمة المرور',
             confirmPasswordPlaceholder: 'أعد إدخال كلمة المرور',
             submit: 'تسجيل الشركة وحساب المدير',
-            alreadyRegistered: 'لديك حساب مسجل في ITCMS؟',
+            alreadyRegistered: 'لديك حساب مسجل في TickLink؟',
             loginLink: 'تسجيل الدخول',
         },
     },
