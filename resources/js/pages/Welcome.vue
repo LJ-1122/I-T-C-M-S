@@ -3,8 +3,9 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
 import { ConfigProvider } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import AppLogo from '@/components/AppLogo.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
+import { buttonVariants } from '@/components/ui/button';
 import { useLocale } from '@/composables/useLocale';
 import { dashboard, home, login } from '@/routes';
 /* @chisel-registration */
@@ -16,52 +17,41 @@ const { dir } = useLocale();
 
 const currentYear = new Date().getFullYear();
 
-const primaryButton =
-    'inline-flex h-10 items-center gap-1.5 rounded-md bg-[#0F2A4A] px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#163B66] focus-visible:ring-2 focus-visible:ring-[#1E40AF] focus-visible:ring-offset-2 focus-visible:outline-none';
-const secondaryButton =
-    'inline-flex h-10 items-center rounded-md border border-slate-300 px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[#1E40AF] focus-visible:outline-none';
+const primaryButton = buttonVariants({ size: 'lg' });
+const secondaryButton = buttonVariants({ variant: 'outline', size: 'lg' });
 </script>
 
 <template>
     <Head :title="t('landing.metaTitle')" />
 
     <ConfigProvider :dir="dir">
-        <!-- The public page always uses the light theme, without changing the stored app theme -->
         <div
             :dir="dir"
-            style="color-scheme: light"
-            class="flex min-h-screen flex-col bg-white text-start text-slate-900 antialiased"
+            class="flex min-h-screen flex-col bg-background text-start text-foreground antialiased"
         >
-            <header class="border-b border-slate-200/80">
+            <header class="border-b bg-card">
                 <div
                     class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6"
                 >
                     <Link
                         :href="home()"
-                        class="flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-[#1E40AF] focus-visible:outline-none"
+                        class="flex rounded-md text-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <span
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#0F2A4A] text-white shadow-xs"
-                        >
-                            <AppLogoIcon class="size-5 fill-current" />
-                        </span>
-                        <span class="text-sm font-semibold tracking-tight">
-                            {{ t('common.appName') }}
-                        </span>
+                        <AppLogo />
                     </Link>
 
-                    <LanguageSwitcher tone="light" />
+                    <LanguageSwitcher />
                 </div>
             </header>
 
             <main class="flex flex-1 items-center">
                 <section class="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6">
                     <h1
-                        class="max-w-2xl text-3xl font-semibold tracking-tight text-[#0F2A4A] sm:text-4xl"
+                        class="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl"
                     >
                         {{ t('landing.title') }}
                     </h1>
-                    <p class="mt-4 max-w-2xl text-base text-slate-600">
+                    <p class="mt-4 max-w-2xl text-base text-muted-foreground">
                         {{ t('landing.description') }}
                     </p>
 
@@ -90,16 +80,16 @@ const secondaryButton =
 
                     <p
                         v-if="!$page.props.auth.user"
-                        class="mt-4 text-sm text-slate-500"
+                        class="mt-4 text-sm text-muted-foreground"
                     >
                         {{ t('landing.registerHint') }}
                     </p>
                 </section>
             </main>
 
-            <footer class="border-t border-slate-200/80">
+            <footer class="border-t">
                 <p
-                    class="mx-auto max-w-5xl px-4 py-6 text-xs text-slate-500 sm:px-6"
+                    class="mx-auto max-w-5xl px-4 py-6 text-xs text-muted-foreground sm:px-6"
                 >
                     {{ t('landing.copyright', { year: currentYear }) }}
                 </p>

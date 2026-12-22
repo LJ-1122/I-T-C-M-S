@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ConfigProvider } from 'reka-ui';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import AppLogo from '@/components/AppLogo.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import { useLocale } from '@/composables/useLocale';
 import { home } from '@/routes';
@@ -17,28 +17,24 @@ const { dir } = useLocale();
 <template>
     <ConfigProvider :dir="dir">
         <div
-            class="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+            class="relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-x-clip bg-background p-6 pt-20 md:p-10"
         >
             <div class="absolute end-4 top-4 md:end-6 md:top-6">
                 <LanguageSwitcher />
             </div>
 
-            <div class="w-full max-w-sm">
-                <div class="flex flex-col gap-8">
+            <main class="flex w-full max-w-md flex-col items-center gap-6">
+                <Link
+                    :href="home()"
+                    class="flex rounded-md text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <AppLogo />
+                </Link>
+
+                <div
+                    class="flex w-full flex-col gap-8 sm:rounded-xl sm:border sm:bg-card sm:p-8 sm:shadow-sm"
+                >
                     <div class="flex flex-col items-center gap-4">
-                        <Link
-                            :href="home()"
-                            class="flex flex-col items-center gap-2 font-medium"
-                        >
-                            <div
-                                class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                            >
-                                <AppLogoIcon
-                                    class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                                />
-                            </div>
-                            <span class="sr-only">{{ title }}</span>
-                        </Link>
                         <div class="space-y-2 text-center">
                             <h1 class="text-xl font-medium">{{ title }}</h1>
                             <p
@@ -50,7 +46,7 @@ const { dir } = useLocale();
                     </div>
                     <slot />
                 </div>
-            </div>
+            </main>
         </div>
     </ConfigProvider>
 </template>

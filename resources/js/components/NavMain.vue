@@ -2,48 +2,32 @@
 import { Link } from '@inertiajs/vue3';
 import {
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import type { NavItem } from '@/types';
 
-const props = withDefaults(
-    defineProps<{
-        items: NavItem[];
-        label?: string;
-        exactMatch?: boolean;
-    }>(),
-    {
-        label: undefined,
-        exactMatch: false,
-    },
-);
-
-const { isCurrentUrl } = useCurrentUrl();
-
-function checkActive(item: NavItem): boolean {
-    if (typeof item.isActive === 'boolean') {
-        return item.isActive;
-    }
-
-    return isCurrentUrl(item.href, undefined, !props.exactMatch);
-}
+defineProps<{
+    items: NavItem[];
+}>();
 </script>
 
 <template>
     <SidebarGroup class="px-2 py-1">
-        <SidebarGroupLabel v-if="label">{{ label }}</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in items" :key="item.title">
                 <SidebarMenuButton
+                    class="h-10 gap-3 rounded-lg px-3 data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
                     as-child
-                    :is-active="checkActive(item)"
+                    :is-active="item.isActive"
                     :tooltip="item.title"
                 >
-                    <Link :href="item.href" preserve-scroll>
+                    <Link
+                        :href="item.href"
+                        :aria-current="item.isActive ? 'page' : undefined"
+                        preserve-scroll
+                    >
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
                     </Link>

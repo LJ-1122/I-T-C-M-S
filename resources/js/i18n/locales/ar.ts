@@ -25,10 +25,8 @@ const ar: MessageSchema = {
         },
     },
     nav: {
-        platform: 'مساحة العمل',
-        sections: 'أقسام اللوحة',
         quickLinks: 'البوابة',
-        dashboard: 'نظرة عامة',
+        dashboard: 'لوحة التحكم',
         publicHome: 'الصفحة الرئيسية',
         settings: 'الإعدادات',
         settingsDescription: 'إدارة ملفك الشخصي وإعدادات الحساب',

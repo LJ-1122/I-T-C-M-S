@@ -23,10 +23,8 @@ const en = {
         },
     },
     nav: {
-        platform: 'Workspace',
-        sections: 'Dashboard Sections',
         quickLinks: 'Portal',
-        dashboard: 'Overview',
+        dashboard: 'Dashboard',
         publicHome: 'Public Landing',
         settings: 'Settings',
         settingsDescription: 'Manage your profile and account settings',
