@@ -27,7 +27,7 @@ Finish this phase before any feature.
 
 Deploy before any feature, so that every later feature goes live as it merges. The settings and the plan limits are in [PRODUCTION.md](PRODUCTION.md).
 
-- [ ] Generate HTTPS links behind Railway's proxy
+- [x] Generate HTTPS links behind Railway's proxy (#26)
 - [ ] Build a production Docker image with PHP upload limits for phone photos, and test it locally with 512 MB of memory
 - [ ] Deploy it to Railway with PostgreSQL, from `main` only after CI passes, with the `/up` health check
 - [ ] Set up database backups and minimal monitoring: Railway logs, the health check and an external uptime check

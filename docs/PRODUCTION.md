@@ -60,6 +60,15 @@ For the submission and demo week, upgrade to the Hobby plan, so the app does not
 - Set the health check path to `/up`, which Laravel provides. Railway makes a new deployment live only after `/up` returns a 2xx response. The checks come from `healthcheck.railway.app`.
 - A service with a volume has a short downtime on every deployment, even with a health check.
 
+## HTTPS behind the proxy
+
+Railway's proxy receives the HTTPS request and passes it to the app over plain HTTP. Without trusting the proxy, Laravel generates `http://` links, and the browser blocks the JS and CSS files as mixed content. `bootstrap/app.php` therefore trusts it:
+
+- **Any proxy address (`*`)**: Railway's docs give no fixed address range for the proxy. This is safe only while visitors cannot reach the app without passing through it.
+- **`X-Forwarded-Proto`**: tells Laravel that the visitor used HTTPS.
+- **`X-Forwarded-For`**: gives the visitor's IP address, which the registration and sign-in rate limits use. Without it, they see the proxy's address for every visitor. Railway's docs do not list this header, so check it after deploying: the newest row of the `sessions` table must hold your own public IP address.
+- **Not `X-Forwarded-Host`**: the app does not need it, and trusting it could let a visitor change the domain in generated links.
+
 ## Backups
 
 - PostgreSQL keeps its data on a volume. Railway can back up a volume manually or on a daily, weekly or monthly schedule. A daily backup is kept for 6 days.
@@ -106,6 +115,7 @@ If the key leaked, skip step 1, because the app accepts anything encrypted with 
 - [Railway: Health checks](https://docs.railway.com/guides/healthchecks)
 - [Railway: GitHub autodeploys](https://docs.railway.com/guides/github-autodeploys)
 - [Railway: Specs and limits](https://docs.railway.com/networking/public-networking/specs-and-limits)
+- [Laravel: Trusted proxies](https://laravel.com/docs/13.x/requests#configuring-trusted-proxies)
 - [Laravel: Deployment](https://laravel.com/docs/13.x/deployment)
 - [Laravel: Encryption](https://laravel.com/docs/13.x/encryption)
 - [Railway: Deploy a Laravel app](https://railway.com/guides/laravel)
