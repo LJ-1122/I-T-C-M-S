@@ -9,31 +9,19 @@ export function useWorkspaceNavigation() {
     // The server shares the signed-in user's own role, and only that one.
     const activeRole = computed<CompanyRole | null>(() => page.props.auth.role);
 
-    const activeTabQuery = computed<string | null>(() => {
-        const queryIndex = page.url.indexOf('?');
-        if (queryIndex === -1) {
-            return null;
-        }
-        const params = new URLSearchParams(page.url.slice(queryIndex + 1));
-        return params.get('tab');
-    });
-
-    function roleHref(role: CompanyRole, tab?: string) {
-        const options = tab ? { query: { tab } } : undefined;
-
+    function roleHref(role: CompanyRole) {
         switch (role) {
             case 'follow_up':
-                return dashboardRoutes.followUp(options);
+                return dashboardRoutes.followUp();
             case 'technician':
-                return dashboardRoutes.technician(options);
+                return dashboardRoutes.technician();
             default:
-                return dashboardRoutes.companyAdmin(options);
+                return dashboardRoutes.companyAdmin();
         }
     }
 
     return {
         activeRole,
-        activeTabQuery,
         roleHref,
     };
 }

@@ -14,14 +14,12 @@ import type { SupportedLocale } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
-    tone?: 'auto' | 'light';
     align?: 'start' | 'end';
     compact?: boolean;
     class?: string;
 };
 
 const props = withDefaults(defineProps<Props>(), {
-    tone: 'auto',
     align: 'end',
     compact: false,
     class: undefined,
@@ -58,39 +56,19 @@ const activeLabel = computed(() =>
                 :aria-label="t('common.switchLanguage')"
                 data-test="language-switcher-trigger"
                 :class="
-                    cn(
-                        'h-8 gap-1.5 px-2.5 text-xs font-medium',
-                        props.tone === 'light' &&
-                            'border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 hover:text-slate-900',
-                        props.class,
-                    )
+                    cn('h-8 gap-1.5 px-2.5 text-xs font-medium', props.class)
                 "
             >
                 <Globe class="size-3.5 shrink-0 opacity-80" />
                 <span>{{ activeLabel }}</span>
             </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-            :align="props.align"
-            :class="
-                cn(
-                    'min-w-36',
-                    props.tone === 'light' &&
-                        'border-slate-200 bg-white text-slate-900 shadow-md',
-                )
-            "
-        >
+        <DropdownMenuContent :align="props.align" class="min-w-36">
             <DropdownMenuItem
                 v-for="option in localeOptions"
                 :key="option.code"
                 :data-test="`language-option-${option.code}`"
-                :class="
-                    cn(
-                        'flex cursor-pointer items-center justify-between gap-2',
-                        props.tone === 'light' &&
-                            'text-slate-700 focus:bg-slate-100 focus:text-slate-900',
-                    )
-                "
+                class="flex cursor-pointer items-center justify-between gap-2"
                 @select="setLocale(option.code)"
             >
                 <span>{{ option.label }}</span>

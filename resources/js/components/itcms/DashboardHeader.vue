@@ -12,7 +12,7 @@ defineProps<{
     >
         <div class="space-y-1">
             <p
-                class="text-xs font-semibold tracking-wider text-primary uppercase"
+                class="text-xs font-semibold tracking-wider text-highlight uppercase"
             >
                 {{ eyebrow }}
             </p>

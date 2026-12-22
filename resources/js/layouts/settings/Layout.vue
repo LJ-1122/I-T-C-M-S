@@ -33,7 +33,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
+    <div class="p-4 md:p-6">
         <Heading
             :title="t('nav.settings')"
             :description="t('nav.settingsDescription')"
@@ -51,7 +51,10 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                         variant="ghost"
                         :class="[
                             'w-full justify-start',
-                            { 'bg-muted': isCurrentOrParentUrl(item.href) },
+                            {
+                                'bg-accent text-accent-foreground':
+                                    isCurrentOrParentUrl(item.href),
+                            },
                         ]"
                         as-child
                     >
@@ -66,7 +69,9 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
             <Separator class="my-6 lg:hidden" />
 
             <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+                <section
+                    class="space-y-12 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
+                >
                     <slot />
                 </section>
             </div>

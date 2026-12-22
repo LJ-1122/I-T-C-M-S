@@ -17,7 +17,7 @@ const { t } = useI18n();
             data-test="dashboard-empty-state"
         >
             <span
-                class="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                class="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-highlight dark:bg-primary/25"
             >
                 <component :is="icon" class="size-6" aria-hidden="true" />
             </span>

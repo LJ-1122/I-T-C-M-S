@@ -22,6 +22,7 @@ Finish this phase before any feature.
 - [x] Filter every business table by company with a global scope, and add tenant-aware `exists` and `unique` validation rules (#21)
 - [x] Save email addresses in lowercase, and make them unique regardless of case (#22)
 - [x] Stop users from deleting their own account (#23)
+- [x] Apply the TickLink brand to every existing page: the logo, the colors and the sidebar (#28)
 
 ## Phase 3: Live deployment
 
