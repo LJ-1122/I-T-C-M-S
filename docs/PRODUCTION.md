@@ -15,7 +15,7 @@ This repository is public. Enter real values in the hosting provider's settings,
 | `APP_URL`               | `https://` and the real domain     | Links in emails, and the domain that passkeys belong to. No slash at the end. Passkeys stop working if the domain changes.           |
 | `DB_CONNECTION`         | `pgsql`                            | The only engine that the app is tested on.                                                                                           |
 | `DB_URL`                | `${{Postgres.DATABASE_URL}}`       | Railway fills this in from its `Postgres` service. Elsewhere, set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. |
-| `SESSION_SECURE_COOKIE` | `true`                             | Sends the session cookie over HTTPS only. Behind a proxy, Laravel may not detect HTTPS by itself.                                    |
+| `SESSION_SECURE_COOKIE` | `true`                             | Sends the session cookie over HTTPS only, even if HTTPS detection fails.                                                             |
 | `LOG_CHANNEL`           | `stderr`                           | Sends logs to the host's log viewer. Log files inside a container are lost on every deployment.                                      |
 | `LOG_STDERR_FORMATTER`  | `\Monolog\Formatter\JsonFormatter` | Keeps each error on one line, which Railway recommends.                                                                              |
 | `LOG_LEVEL`             | `info`                             | `debug` also logs the full text of emails while `MAIL_MAILER` is `log`.                                                              |
@@ -66,8 +66,11 @@ Railway's proxy receives the HTTPS request and passes it to the app over plain H
 
 - **Any proxy address (`*`)**: Railway's docs give no fixed address range for the proxy. This is safe only while visitors cannot reach the app without passing through it.
 - **`X-Forwarded-Proto`**: tells Laravel that the visitor used HTTPS.
-- **`X-Forwarded-For`**: gives the visitor's IP address, which the registration and sign-in rate limits use. Without it, they see the proxy's address for every visitor. Railway's docs do not list this header, so check it after deploying: the newest row of the `sessions` table must hold your own public IP address.
+- **`X-Real-IP`**: holds the visitor's IP address, which the registration and sign-in rate limits and the `sessions` table use. Laravel does not read this header, so the `UseRealIpHeader` middleware copies a valid address from it to `X-Forwarded-For`.
+- **`X-Forwarded-For`**: the header that Laravel reads the visitor's IP address from. Without a valid `X-Real-IP`, it is used as it arrives.
 - **Not `X-Forwarded-Host`**: the app does not need it, and trusting it could let a visitor change the domain in generated links.
+
+Using `X-Real-IP` is safe only behind a proxy that overwrites the value a visitor sends. Railway's docs list the header but do not promise to overwrite a forged value. Check it after the first deployment, and again whenever the hosting or the proxy changes, for example when a CDN is added in front of Railway: send a request to `/login` with a fake `X-Real-IP`, then read `ip_address` in the newest row of the `sessions` table. It must be your own public IP address, not the fake one.
 
 ## Backups
 
