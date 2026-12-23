@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { ConfigProvider } from 'reka-ui';
 import AppLogo from '@/components/AppLogo.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
+import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
 import { useLocale } from '@/composables/useLocale';
 import { home } from '@/routes';
 
@@ -19,7 +20,8 @@ const { dir } = useLocale();
         <div
             class="relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-x-clip bg-background p-6 pt-20 md:p-10"
         >
-            <div class="absolute end-4 top-4 md:end-6 md:top-6">
+            <div class="absolute end-4 top-4 flex gap-1 md:end-6 md:top-6">
+                <ThemeSwitcher />
                 <LanguageSwitcher />
             </div>
 

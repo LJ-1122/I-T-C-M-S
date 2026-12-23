@@ -66,8 +66,8 @@ const roleIcons: Record<CompanyRole, LucideIcon> = {
                 }}</span>
             </span>
 
-            <ThemeSwitcher compact />
-            <LanguageSwitcher compact />
+            <ThemeSwitcher />
+            <LanguageSwitcher />
         </div>
     </header>
 </template>

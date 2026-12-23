@@ -190,8 +190,8 @@ const mainNavItems = computed<NavItem[]>(() => {
 
                 <div class="ms-auto flex items-center gap-2">
                     <div class="relative flex items-center gap-1.5">
-                        <ThemeSwitcher compact />
-                        <LanguageSwitcher compact />
+                        <ThemeSwitcher />
+                        <LanguageSwitcher />
                     </div>
 
                     <DropdownMenu>
