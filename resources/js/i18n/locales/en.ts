@@ -58,19 +58,92 @@ const en = {
         light: 'Light',
         dark: 'Dark',
         system: 'System',
+        toggle: 'Switch between light and dark',
     },
     landing: {
         metaTitle: 'Work orders for telecom contractors',
-        title: 'Work orders for telecom contracting companies',
+        title: 'Follow every work order from the office to approval',
         description:
-            'TickLink follows each work order from creation to approval. The Company Admin and the Follow-up assign the work to field technicians, and the technicians submit their notes and photos for review.',
-        registerHint:
-            'Registering a company needs an invitation code from the TickLink team.',
+            'TickLink is for telecom contracting companies. The office assigns the work, technicians send notes and photos from the site, and the office approves the result.',
+        whatsappLink: 'Ask for a code on WhatsApp',
+        whatsappMessage:
+            'Hello, I would like an invitation code to register my company on TickLink.',
         copyright: '© {year} TickLink.',
+        footerNav: 'Page sections',
         nav: {
+            howItWorks: 'How it works',
+            about: 'About',
+            contact: 'Contact',
             signIn: 'Sign in',
-            register: 'Register Company',
-            openDashboard: 'Open Dashboard',
+            register: 'Register company',
+            openDashboard: 'Open dashboard',
+        },
+        workflow: {
+            title: 'How a work order moves',
+            run: 'Run the example',
+            stop: 'Stop',
+            hint: 'Follow one work order through every step.',
+            status: {
+                new: 'New',
+                assigned: 'Assigned',
+                submitted: 'Submitted',
+                returned: 'Returned with a reason',
+                approved: 'Approved',
+            },
+            actions: {
+                create: 'Creates the work order',
+                assign: 'Assigns a technician',
+                work: 'Sends notes and photos',
+                review: 'Approves it or returns it',
+                approved: 'The work order is complete',
+            },
+            steps: {
+                created:
+                    'The admin creates a work order: install a fiber line.',
+                assigned: 'The follow-up desk assigns it to a technician.',
+                working:
+                    'The technician does the work on site and takes photos.',
+                submitted: 'The follow-up desk reviews the notes and photos.',
+                returned: 'One photo is not clear, so the work goes back.',
+                resubmitted:
+                    'The technician sends a new photo for another review.',
+                approved: 'Approved. The work order is complete.',
+            },
+        },
+        roles: {
+            company_admin:
+                'Adds the staff and the teams, creates work orders for any team, and sees all the work in the company.',
+            follow_up:
+                'Leads one team: assigns its technicians, reviews what they send, and approves the work or returns it with a reason.',
+            technician:
+                'Sees only the work assigned to them, and sends notes and photos from the phone.',
+        },
+        about: {
+            title: 'About TickLink',
+            text: 'TickLink is a work order app for telecom contracting companies. Each work order keeps its status, notes and photos in one place, from the day it is created until it is approved.',
+            facts: {
+                isolation: {
+                    title: "Each company's data is separate",
+                    text: "No company can see another company's work, staff or photos.",
+                },
+                visibility: {
+                    title: 'Everyone sees their own part',
+                    text: 'Technicians see their work, the follow-up desk sees its team, and the admin sees the whole company.',
+                },
+                history: {
+                    title: 'Every step is recorded',
+                    text: 'Who assigned the work, who sent it, who returned or approved it, and when.',
+                },
+                phone: {
+                    title: "Works in the phone's browser",
+                    text: 'Nothing to install, in Arabic and English.',
+                },
+            },
+        },
+        contact: {
+            title: 'Register your company',
+            text: 'Registration is by invitation. Get a code from the TickLink team, then register your company and add your staff.',
+            haveCode: 'I have a code',
         },
     },
     auth: {
