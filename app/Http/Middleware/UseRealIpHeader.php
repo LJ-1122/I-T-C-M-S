@@ -11,7 +11,7 @@ class UseRealIpHeader
     /**
      * Laravel reads the client IP from X-Forwarded-For only, so copy it there
      * from X-Real-IP. This must run before TrustProxies, and is safe only
-     * behind a proxy that overwrites X-Real-IP. See docs/PRODUCTION.md.
+     * behind a proxy that overwrites X-Real-IP.
      *
      * @param  Closure(Request): (Response)  $next
      */
