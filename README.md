@@ -10,7 +10,7 @@ The platform is being developed with a focus on operational control, role-based 
 
 ## Project Status
 
-Under active development. The product rules are in [docs/SPEC.md](docs/SPEC.md), and the order of work and the main decisions are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Under active development.
 
 ## Core Objectives
 
@@ -31,13 +31,13 @@ Each company has three fixed roles. A team is one Follow-up and their technician
 | Follow-up     | Creates work orders for their team, assigns technicians, and approves, returns or cancels the work. |
 | Technician    | Starts the work orders assigned to them and submits notes and photos.                               |
 
-The platform operator issues the invitation code that a company needs to register. The full rules for each role are in [docs/SPEC.md](docs/SPEC.md).
+The platform operator issues the invitation code that a company needs to register.
 
 ## Use Case Diagram
 
 ![Use case diagram for the Platform Operator, Company Representative, Company Admin, Follow-up and Technician](docs/diagrams/use-cases.svg)
 
-The diagram is drawn from [docs/diagrams/use-cases.puml](docs/diagrams/use-cases.puml). Where it differs from SPEC.md, SPEC.md wins. After changing the `.puml` file, generate the image again with Docker:
+The diagram is drawn from [docs/diagrams/use-cases.puml](docs/diagrams/use-cases.puml). After changing the `.puml` file, generate the image again with Docker:
 
 ```bash
 docker run --rm -i plantuml/plantuml -tsvg -pipe < docs/diagrams/use-cases.puml > docs/diagrams/use-cases.svg
@@ -113,7 +113,7 @@ copy .env.example .env
 
 The database values already match `compose.yaml`, so they need no changes for local work.
 
-Do not commit `.env` or expose its credentials. The values for a public server are described in [docs/PRODUCTION.md](docs/PRODUCTION.md).
+Do not commit `.env` or expose its credentials.
 
 ### 4. Generate the application key
 
@@ -236,8 +236,6 @@ I-T-C-M-S/
 - Controlled access to company resources.
 
 ## Development Guidelines
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch, commit and pull request workflow.
 
 - Keep business logic maintainable and organized.
 - Follow Laravel and Vue conventions.
