@@ -82,7 +82,7 @@ The application is structured around Laravel's application, configuration, datab
 
 ## Requirements
 
-- PHP 8.4.1 or later
+- PHP 8.5
 - Composer
 - Node.js and npm
 - The `pdo_pgsql` PHP extension. With XAMPP, remove the `;` before `extension=pdo_pgsql` in `php.ini`.
