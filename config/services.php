@@ -35,6 +35,15 @@ return [
         ],
     ],
 
+    // Sign in with Google. The button is hidden without both keys.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/auth/google/callback',
+        // In seconds. Without a limit, a Google that hangs would hold the page and a PHP process.
+        'guzzle' => ['connect_timeout' => 5, 'timeout' => 10],
+    ],
+
     'whatsapp' => [
         'number' => env('WHATSAPP_NUMBER'),
     ],
