@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Platform;
 
+use App\Actions\CheckOwnerCode;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformOwner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
@@ -34,20 +34,15 @@ class TwoFactorController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, CheckOwnerCode $checkCode): RedirectResponse
     {
-        $code = $request->validate(['code' => ['required', 'string', 'max:10']])['code'];
         $owner = $this->pendingOwner($request);
 
         if ($owner === null) {
             return to_route('platform.login');
         }
 
-        $secret = $owner->two_factor_secret;
-
-        if ($secret === null || ! $this->provider->verify(Fortify::currentEncrypter()->decrypt($secret), $code)) {
-            throw ValidationException::withMessages(['code' => __('auth.two_factor_invalid')]);
-        }
+        $checkCode->handle($request, $owner);
 
         if (! $owner->hasEnabledTwoFactorAuthentication()) {
             $owner->forceFill(['two_factor_confirmed_at' => now()])->save();

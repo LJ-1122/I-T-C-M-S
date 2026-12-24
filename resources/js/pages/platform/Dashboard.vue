@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, useForm } from '@inertiajs/vue3';
 import { Building2, MailPlus } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import AppDialogContent from '@/components/AppDialogContent.vue';
 import CopyField from '@/components/CopyField.vue';
+import FormField from '@/components/FormField.vue';
 import InputError from '@/components/InputError.vue';
 import DashboardEmptyState from '@/components/itcms/DashboardEmptyState.vue';
 import DashboardHeader from '@/components/itcms/DashboardHeader.vue';
+import NewCredentials from '@/components/NewCredentials.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,12 +19,23 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Dialog, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useDates } from '@/composables/useDates';
 import { useKeptFlash } from '@/composables/useKeptFlash';
+import { adminPassword } from '@/routes/platform/companies';
 import { destroy, store } from '@/routes/platform/invitations';
+
+type Company = {
+    id: number;
+    name: string;
+    users: number;
+    work_orders: number;
+    open_work_orders: number;
+    registered_at: string | null;
+};
 
 const props = defineProps<{
     invitations: {
@@ -31,14 +45,7 @@ const props = defineProps<{
         company: string | null;
         expires_at: string;
     }[];
-    companies: {
-        id: number;
-        name: string;
-        users: number;
-        work_orders: number;
-        open_work_orders: number;
-        registered_at: string | null;
-    }[];
+    companies: Company[];
 }>();
 
 const { t } = useI18n();
@@ -69,6 +76,44 @@ const statusVariants = {
     used: 'secondary',
     expired: 'outline',
 } as const;
+
+const lockedOut = ref<Company | null>(null);
+const passwordOpen = ref(false);
+const passwordForm = useForm({ code: '' });
+const newCredentials = useTemplateRef('newCredentials');
+
+function openPassword(company: Company) {
+    lockedOut.value = company;
+    passwordForm.resetAndClearErrors();
+    passwordOpen.value = true;
+}
+
+function givePassword() {
+    if (!lockedOut.value) {
+        return;
+    }
+
+    passwordForm.submit(adminPassword(lockedOut.value.id), {
+        preserveScroll: 'errors',
+        onSuccess: async () => {
+            passwordOpen.value = false;
+            await nextTick();
+            // Otherwise the focus returns to the button, far below the password.
+            newCredentials.value?.focus();
+        },
+        onError: () => passwordForm.reset(),
+        onHttpException: ({ status }) => {
+            if (status === 429) {
+                passwordForm.setError(
+                    'code',
+                    t('platform.companies.tooManyCodes'),
+                );
+
+                return false;
+            }
+        },
+    });
+}
 </script>
 
 <template>
@@ -80,6 +125,8 @@ const statusVariants = {
             :title="t('platform.title')"
             :subtitle="t('platform.subtitle')"
         />
+
+        <NewCredentials ref="newCredentials" />
 
         <Card>
             <CardHeader>
@@ -159,7 +206,7 @@ const statusVariants = {
             </CardContent>
         </Card>
 
-        <div class="grid items-start gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <Card>
                 <CardHeader>
                     <CardTitle>{{ t('platform.invitations.title') }}</CardTitle>
@@ -245,11 +292,11 @@ const statusVariants = {
                         <li
                             v-for="company in companies"
                             :key="company.id"
-                            class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                            class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                             data-test="company"
                         >
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-medium">
+                            <div class="min-w-0 flex-1 basis-40">
+                                <p class="text-sm font-medium break-words">
                                     <bdi>{{ company.name }}</bdi>
                                 </p>
                                 <p class="text-xs text-muted-foreground">
@@ -261,7 +308,7 @@ const statusVariants = {
                                 </p>
                             </div>
                             <div
-                                class="shrink-0 text-end text-sm text-muted-foreground"
+                                class="shrink-0 text-sm text-muted-foreground sm:text-end"
                             >
                                 <p>
                                     {{
@@ -279,10 +326,64 @@ const statusVariants = {
                                     }}
                                 </p>
                             </div>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                class="ms-auto"
+                                :aria-label="
+                                    t('platform.companies.newPasswordFor', {
+                                        company: company.name,
+                                    })
+                                "
+                                @click="openPassword(company)"
+                            >
+                                {{ t('platform.companies.newPassword') }}
+                            </Button>
                         </li>
                     </ul>
                 </CardContent>
             </Card>
         </div>
+
+        <Dialog v-model:open="passwordOpen">
+            <AppDialogContent
+                :title="t('staff.reset')"
+                :description="
+                    t('platform.companies.newPasswordDescription', {
+                        company: lockedOut?.name ?? '',
+                    })
+                "
+            >
+                <form class="grid gap-4" @submit.prevent="givePassword">
+                    <FormField
+                        id="code"
+                        :label="t('platform.twoFactor.code')"
+                        :hint="t('platform.companies.codeHint')"
+                        :error="passwordForm.errors.code"
+                    >
+                        <Input
+                            id="code"
+                            v-model="passwordForm.code"
+                            dir="ltr"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            maxlength="6"
+                            required
+                            class="text-center text-lg tracking-widest"
+                        />
+                    </FormField>
+                    <DialogFooter>
+                        <Button
+                            type="submit"
+                            :disabled="passwordForm.processing"
+                            data-test="give-password"
+                        >
+                            <Spinner v-if="passwordForm.processing" />
+                            {{ t('staff.reset') }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </AppDialogContent>
+        </Dialog>
     </div>
 </template>

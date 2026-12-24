@@ -20,7 +20,8 @@ class EnsurePasswordIsPermanent
     {
         $expiresAt = $request->user('web')?->temporary_password_expires_at;
 
-        if ($expiresAt === null || $request->routeIs('logout', 'locale.update')) {
+        // An owner may have a company account open in the same browser.
+        if ($expiresAt === null || $request->routeIs('logout', 'locale.update', 'platform.*')) {
             return $next($request);
         }
 
