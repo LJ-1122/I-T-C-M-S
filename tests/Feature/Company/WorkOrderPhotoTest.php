@@ -64,6 +64,24 @@ class WorkOrderPhotoTest extends TestCase
         $this->assertSame(0, $this->inCompany(fn () => WorkOrderPhoto::query()->count()));
     }
 
+    public function test_a_round_holds_up_to_30_photos(): void
+    {
+        $workOrder = $this->workOrder(WorkOrderStatus::InProgress);
+
+        for ($i = 0; $i < 29; $i++) {
+            $this->photoFor($workOrder);
+        }
+
+        $this->upload($this->technician, $workOrder)->assertSessionHasNoErrors();
+        $files = Storage::allFiles();
+        $this->assertCount(30, $files);
+
+        $this->upload($this->technician, $workOrder)->assertSessionHasErrors(['photo' => __('messages.too_many_photos', ['max' => 30])]);
+
+        $this->assertSame($files, Storage::allFiles());
+        $this->assertSame(30, $this->inCompany(fn () => WorkOrderPhoto::query()->count()));
+    }
+
     public function test_photos_are_added_only_while_the_technician_works(): void
     {
         foreach ([WorkOrderStatus::Assigned, WorkOrderStatus::Submitted, WorkOrderStatus::Approved] as $status) {
