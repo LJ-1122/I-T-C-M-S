@@ -4,8 +4,17 @@ export async function loadLayout(name: string) {
         return null;
     }
 
-    if (name.startsWith('auth/')) {
+    // The owner signs in on the same kind of page as everyone else.
+    if (
+        name.startsWith('auth/') ||
+        name === 'platform/Login' ||
+        name === 'platform/TwoFactor'
+    ) {
         return (await import('./AuthLayout.vue')).default;
+    }
+
+    if (name.startsWith('platform/')) {
+        return (await import('./PlatformLayout.vue')).default;
     }
 
     const app = import('./AppLayout.vue');

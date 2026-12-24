@@ -2,15 +2,19 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\CompanyRole;
 use App\Models\CompanyInvitation;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -55,7 +59,7 @@ class RegistrationTest extends TestCase
         $this->assertSame('Test Admin', $user->name);
         $this->assertSame('admin@horizon.test', $user->email);
         $this->assertTrue($user->tenant->is($tenant));
-        $this->assertSame('company_admin', $user->role->name);
+        $this->assertSame(CompanyRole::CompanyAdmin, $user->companyRole());
         $this->assertAuthenticatedAs($user);
 
         $invitation->refresh();
@@ -67,7 +71,7 @@ class RegistrationTest extends TestCase
     {
         $this->createInvitation(self::CODE);
         $otherTenant = Tenant::factory()->create(['slug' => 'other-company']);
-        $technician = Role::where('name', 'technician')->sole();
+        $technician = Role::where('name', CompanyRole::Technician)->sole();
 
         $this->post(route('register.store'), $this->registrationData([
             'slug' => 'chosen-slug',
@@ -78,7 +82,7 @@ class RegistrationTest extends TestCase
 
         $user = User::sole();
         $this->assertNotSame($otherTenant->id, $user->tenant_id);
-        $this->assertSame('company_admin', $user->role->name);
+        $this->assertSame(CompanyRole::CompanyAdmin, $user->companyRole());
         $this->assertSame('horizon-telecom', $user->tenant->slug);
         $this->assertSame('active', $user->tenant->status);
     }
@@ -122,6 +126,118 @@ class RegistrationTest extends TestCase
             'expired invitation' => ['expired'],
             'already used invitation' => ['used'],
         ];
+    }
+
+    public function test_a_valid_invitation_link_shows_the_invited_email(): void
+    {
+        $this->createInvitation(self::CODE, email: 'admin@horizon.test');
+
+        $this->get(route('register', ['invitation' => self::CODE]))
+            ->assertOk()
+            // The link holds the code, so other websites must not receive it.
+            ->assertHeader('Referrer-Policy', 'same-origin')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('auth/Register')
+                ->where('invitation', ['code' => self::CODE, 'email' => 'admin@horizon.test'])
+                ->where('invitationInvalid', false)
+            );
+    }
+
+    #[DataProvider('unusableInvitations')]
+    public function test_an_unusable_invitation_link_does_not_say_why(string $state): void
+    {
+        match ($state) {
+            'unknown' => $this->createInvitation('ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ', email: 'admin@horizon.test'),
+            'expired' => $this->createInvitation(self::CODE, expiresAt: now()->subMinute(), email: 'admin@horizon.test'),
+            'used' => $this->createInvitation(self::CODE, usedBy: Tenant::factory()->create(), email: 'admin@horizon.test'),
+        };
+
+        $this->get(route('register', ['invitation' => self::CODE]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('invitation', null)
+                ->where('invitationInvalid', true)
+            )
+            ->assertDontSee('admin@horizon.test');
+    }
+
+    public function test_a_link_with_a_list_instead_of_a_code_is_unusable(): void
+    {
+        $this->get('/register?invitation[]='.self::CODE)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('invitationInvalid', true));
+    }
+
+    public function test_the_registration_page_without_a_link_asks_for_the_code(): void
+    {
+        $this->get(route('register'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('invitation', null)
+                ->where('invitationInvalid', false)
+            );
+    }
+
+    public function test_registering_with_an_invited_email_opens_the_admin_dashboard_without_a_verification_email(): void
+    {
+        Notification::fake();
+        $this->createInvitation(self::CODE, email: 'admin@horizon.test');
+
+        $this->followingRedirects()
+            ->post(route('register.store'), $this->registrationData(['email' => 'Admin@Horizon.test']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/CompanyAdmin'));
+
+        $this->assertTrue(User::sole()->hasVerifiedEmail());
+        Notification::assertNothingSent();
+    }
+
+    public function test_the_new_company_admin_can_sign_out_and_sign_in_again(): void
+    {
+        $this->createInvitation(self::CODE, email: 'admin@horizon.test');
+        $this->post(route('register.store'), $this->registrationData())->assertSessionHasNoErrors();
+
+        $this->post(route('logout'));
+        $this->assertGuest();
+
+        $this->followingRedirects()
+            ->post(route('login.store'), ['email' => 'admin@horizon.test', 'password' => 'password'])
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/CompanyAdmin'));
+    }
+
+    public function test_another_email_than_the_invited_one_is_refused_and_keeps_the_invitation(): void
+    {
+        $invitation = $this->createInvitation(self::CODE, email: 'admin@horizon.test');
+
+        $this->post(route('register.store'), $this->registrationData(['email' => 'someone@else.test']))
+            ->assertSessionHasErrors(['email' => __('auth.invitation_email')]);
+
+        $this->assertGuest();
+        $this->assertSame(0, Tenant::count());
+        $this->assertNull($invitation->refresh()->used_at);
+    }
+
+    public function test_an_invitation_without_an_email_still_needs_verification(): void
+    {
+        $this->createInvitation(self::CODE);
+
+        $this->post(route('register.store'), $this->registrationData())->assertSessionHasNoErrors();
+
+        $this->assertFalse(User::sole()->hasVerifiedEmail());
+        $this->get(route('dashboard'))->assertRedirect(route('verification.notice'));
+    }
+
+    #[TestWith([CompanyRole::CompanyAdmin])]
+    #[TestWith([CompanyRole::FollowUp])]
+    #[TestWith([CompanyRole::Technician])]
+    public function test_signed_in_users_who_open_an_invitation_go_to_their_own_dashboard(CompanyRole $role): void
+    {
+        $invitation = $this->createInvitation(self::CODE, email: 'admin@horizon.test');
+
+        $this->actingAs(User::factory()->withRole($role)->create())
+            ->get(route('register', ['invitation' => self::CODE]))
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertNull($invitation->refresh()->used_at);
     }
 
     public function test_an_invitation_cannot_be_used_twice()
@@ -276,10 +392,11 @@ class RegistrationTest extends TestCase
         $this->assertGuest();
     }
 
-    private function createInvitation(string $code, ?CarbonInterface $expiresAt = null, ?Tenant $usedBy = null): CompanyInvitation
+    private function createInvitation(string $code, ?CarbonInterface $expiresAt = null, ?Tenant $usedBy = null, ?string $email = null): CompanyInvitation
     {
         $invitation = new CompanyInvitation;
         $invitation->code_hash = CompanyInvitation::hashCode($code);
+        $invitation->email = $email;
         $invitation->issued_by = 'test-suite';
         $invitation->expires_at = $expiresAt ?? now()->addDay();
 
@@ -311,5 +428,18 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
             ...$overrides,
         ];
+    }
+
+    public function test_without_a_usable_invitation_a_taken_email_is_not_revealed(): void
+    {
+        User::factory()->create(['email' => 'admin@horizon.test']);
+
+        $this->post(route('register.store'), $this->registrationData(['invitation_code' => 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ']))
+            ->assertSessionHasErrors(['invitation_code' => __('auth.invitation_invalid')])
+            ->assertSessionDoesntHaveErrors('email');
+
+        $this->createInvitation(self::CODE);
+        $this->post(route('register.store'), $this->registrationData())
+            ->assertSessionHasErrors(['email' => __('messages.email_unavailable')]);
     }
 }

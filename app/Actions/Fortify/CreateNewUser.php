@@ -27,6 +27,13 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // The code comes first: without a usable one, nothing here says whether an email has an account.
+        $code = Validator::make($input, ['invitation_code' => ['required', 'string', 'max:100']])->validate()['invitation_code'];
+
+        if (CompanyInvitation::findUsable($code) === null) {
+            throw $this->invalidInvitation();
+        }
+
         $validated = Validator::make($input, [
             'company_name' => ['required', 'string', 'max:255'],
             'legal_name' => ['nullable', 'string', 'max:255'],
@@ -34,20 +41,23 @@ class CreateNewUser implements CreatesNewUsers
             'company_phone' => ['nullable', 'string', 'max:30'],
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'invitation_code' => ['required', 'string', 'max:100'],
-        ])->validate();
+        ], ['email.unique' => __('messages.email_unavailable')])->validate();
 
-        return DB::transaction(function () use ($validated): User {
+        return DB::transaction(function () use ($validated, $code): User {
             // Lock the invitation row so concurrent registrations cannot both consume it.
             $invitation = CompanyInvitation::query()
-                ->where('code_hash', CompanyInvitation::hashCode($validated['invitation_code']))
+                ->where('code_hash', CompanyInvitation::hashCode($code))
                 ->lockForUpdate()
                 ->first();
 
-            // One message for unknown, expired and used codes, so none can be told apart.
             if ($invitation === null || ! $invitation->isUsable()) {
+                throw $this->invalidInvitation();
+            }
+
+            // The code belongs to one email address, so a forwarded link cannot register another one.
+            if ($invitation->email !== null && $invitation->email !== Str::lower($validated['email'])) {
                 throw ValidationException::withMessages([
-                    'invitation_code' => __('auth.invitation_invalid'),
+                    'email' => __('auth.invitation_email'),
                 ]);
             }
 
@@ -79,12 +89,25 @@ class CreateNewUser implements CreatesNewUsers
             $user->role()->associate($role);
             $user->save();
 
+            // The platform owner confirmed this address before issuing the invitation.
+            if ($invitation->email !== null) {
+                $user->markEmailAsVerified();
+            }
+
             $invitation->used_at = now();
             $invitation->usedByTenant()->associate($tenant);
             $invitation->save();
 
             return $user;
         });
+    }
+
+    /**
+     * One message for unknown, expired and used codes, so none can be told apart.
+     */
+    private function invalidInvitation(): ValidationException
+    {
+        return ValidationException::withMessages(['invitation_code' => __('auth.invitation_invalid')]);
     }
 
     /**
