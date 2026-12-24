@@ -7,6 +7,12 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 /* @end-chisel-registration */
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Platform\SessionController;
+use App\Http\Responses\PasswordLinkRequestedResponse;
+use App\Http\Responses\SignedOutResponse;
+use App\Models\CompanyInvitation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,8 +21,12 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\LogoutResponse;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Symfony\Component\HttpFoundation\Response;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -25,7 +35,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(LogoutResponse::class, SignedOutResponse::class);
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, PasswordLinkRequestedResponse::class);
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, PasswordLinkRequestedResponse::class);
     }
 
     /**
@@ -36,9 +48,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
-        /* @chisel-registration */
-        $this->throttleRegistration();
-        /* @end-chisel-registration */
+        $this->throttleForms();
     }
 
     /**
@@ -59,17 +69,18 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            'canUseGoogle' => GoogleController::isAvailable(),
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/ResetPassword', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
+        Fortify::resetPasswordView($this->resetPasswordPage(...));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/ForgotPassword', [
             'status' => $request->session()->get('status'),
+            // Without an email service, the page says whom to ask in place of promising a link.
+            'sendsEmail' => ! in_array(config('mail.default'), ['log', 'array'], true),
+            'whatsappNumber' => HomeController::whatsappNumber(),
+            'canUseGoogle' => GoogleController::isAvailable(),
         ]));
 
         /* @chisel-email-verification */
@@ -79,9 +90,7 @@ class FortifyServiceProvider extends ServiceProvider
         /* @end-chisel-email-verification */
 
         /* @chisel-registration */
-        Fortify::registerView(fn () => Inertia::render('auth/Register', [
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
+        Fortify::registerView($this->registrationPage(...));
         /* @end-chisel-registration */
 
         /* @chisel-2fa */
@@ -92,6 +101,42 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/ConfirmPassword'));
         /* @end-chisel-password-confirmation */
     }
+
+    private function resetPasswordPage(Request $request): Response
+    {
+        $response = Inertia::render('auth/ResetPassword', [
+            'email' => $request->email,
+            'token' => $request->route('token'),
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ])->toResponse($request);
+
+        // The address holds the token, so the browser must not send it anywhere.
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+
+        return $response;
+    }
+
+    /* @chisel-registration */
+    /**
+     * The registration page. An invitation link opens it with the code filled in.
+     */
+    private function registrationPage(Request $request): Response
+    {
+        $code = $request->query('invitation');
+        $invitation = is_string($code) ? CompanyInvitation::findUsable($code) : null;
+
+        $response = Inertia::render('auth/Register', [
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'invitation' => $invitation === null ? null : ['code' => $code, 'email' => $invitation->email],
+            'invitationInvalid' => $code !== null && $invitation === null,
+        ])->toResponse($request);
+
+        // The address holds the code, so the browser must not send it to other websites.
+        $response->headers->set('Referrer-Policy', 'same-origin');
+
+        return $response;
+    }
+    /* @end-chisel-registration */
 
     /**
      * Configure rate limiting.
@@ -110,6 +155,21 @@ class FortifyServiceProvider extends ServiceProvider
         });
         /* @end-chisel-registration */
 
+        RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
+
+        RateLimiter::for('google', fn (Request $request): Limit => Limit::perMinute(30)->by((string) $request->ip()));
+
+        // The owner's password and code share one limit. The second one counts the codes
+        // tried for one owner, from any address.
+        RateLimiter::for('platform', function (Request $request): array {
+            $pending = $request->session()->get(SessionController::PENDING_OWNER.'.id');
+
+            return [
+                Limit::perMinute(5)->by((string) $request->ip()),
+                ...($pending !== null && $request->routeIs('platform.two-factor.store') ? [Limit::perMinute(5)->by("owner:{$pending}")] : []),
+            ];
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
@@ -125,27 +185,27 @@ class FortifyServiceProvider extends ServiceProvider
         /* @end-chisel-passkeys */
     }
 
-    /* @chisel-registration */
     /**
-     * Throttle registration submissions.
+     * Throttle the forms that Fortify leaves without a limit.
      *
-     * Fortify registers POST /register with no limiter setting, so the throttle
-     * is attached to its existing route instead of redefining the route. Name
-     * lookups are refreshed first because Fortify names its routes after adding
-     * them. The guard keeps the throttle from being added twice when routes
-     * come from the route cache.
+     * The throttle is attached to Fortify's own routes instead of defining
+     * them again. Name lookups are refreshed first because Fortify names its
+     * routes after adding them. The guard keeps the throttle from being added
+     * twice when routes come from the route cache.
      */
-    private function throttleRegistration(): void
+    private function throttleForms(): void
     {
         $this->app->booted(function (): void {
             $routes = Route::getRoutes();
             $routes->refreshNameLookups();
-            $route = $routes->getByName('register.store');
 
-            if ($route !== null && ! in_array('throttle:register', $route->middleware(), true)) {
-                $route->middleware('throttle:register');
+            foreach (['register.store' => 'register', 'password.email' => 'password-reset', 'password.update' => 'password-reset'] as $name => $limiter) {
+                $route = $routes->getByName($name);
+
+                if ($route !== null && ! in_array("throttle:{$limiter}", $route->middleware(), true)) {
+                    $route->middleware("throttle:{$limiter}");
+                }
             }
         });
     }
-    /* @end-chisel-registration */
 }

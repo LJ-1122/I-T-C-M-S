@@ -24,6 +24,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | History
+    |--------------------------------------------------------------------------
+    |
+    | The browser keeps the data of each page for its Back button. Encrypted,
+    | that data cannot be read after signing out, which deletes the key.
+    |
+    | See: https://inertiajs.com/history-encryption
+    |
+    */
+
+    'history' => [
+        'encrypt' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Pages
     |--------------------------------------------------------------------------
     |

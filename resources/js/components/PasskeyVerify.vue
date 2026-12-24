@@ -39,9 +39,12 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
 </script>
 
 <template>
-    <div v-if="isSupported">
+    <div v-if="isSupported || $slots.default">
         <div class="grid gap-2">
+            <!-- Other ways to continue without a password. -->
+            <slot />
             <Button
+                v-if="isSupported"
                 type="button"
                 variant="outline"
                 class="w-full"
@@ -58,7 +61,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             </Button>
 
             <div v-if="error" class="text-center">
-                <InputError :message="error" />
+                <InputError :message="t('auth.passkey.failed')" />
             </div>
         </div>
 

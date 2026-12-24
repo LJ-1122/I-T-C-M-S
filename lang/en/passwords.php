@@ -14,9 +14,9 @@ return [
     */
 
     'reset' => 'Your password has been reset.',
-    'sent' => 'We have emailed your password reset link.',
+    'sent' => 'If this email address has an account, a link is on its way to it.',
     'throttled' => 'Please wait before retrying.',
-    'token' => 'This password reset token is invalid.',
-    'user' => "We can't find a user with that email address.",
+    'token' => 'This link is wrong or has expired. Ask for a new one.',
+    'user' => 'This link is wrong or has expired. Ask for a new one.',
 
 ];

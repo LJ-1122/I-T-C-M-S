@@ -31,11 +31,11 @@ Each company has three fixed roles. A team is one Follow-up and their technician
 | Follow-up     | Creates work orders for their team, assigns technicians, and approves, returns or cancels the work. |
 | Technician    | Starts the work orders assigned to them and submits notes and photos.                               |
 
-The platform operator issues the invitation code that a company needs to register.
+The platform owner issues the invitation link that a company needs to register, in a separate panel at `/platform`. The panel shows how many users and work orders each company has, and never a company's data.
 
 ## Use Case Diagram
 
-![Use case diagram for the Platform Operator, Company Representative, Company Admin, Follow-up and Technician](docs/diagrams/use-cases.svg)
+![Use case diagram for the Platform Owner, Company Representative, Company Admin, Follow-up and Technician](docs/diagrams/use-cases.svg)
 
 The diagram is drawn from [docs/diagrams/use-cases.puml](docs/diagrams/use-cases.puml). After changing the `.puml` file, generate the image again with Docker:
 
@@ -113,6 +113,8 @@ copy .env.example .env
 
 The database values already match `compose.yaml`, so they need no changes for local work.
 
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are optional. Without both, "Sign in with Google" is hidden. To try it, create a web application client in [Google Cloud](https://console.cloud.google.com/auth/clients) with the authorized redirect URI `http://localhost:8000/auth/google/callback`, and open the app at `http://localhost:8000`, not at `127.0.0.1`.
+
 Do not commit `.env` or expose its credentials.
 
 ### 4. Generate the application key
@@ -152,15 +154,35 @@ For Laravel development services, use:
 composer run dev
 ```
 
-### 8. Register a company
+### 8. Open the owner panel
 
-Registration requires a single-use invitation code. Issue one with a future expiry date:
+Create the platform owner's account. The command asks for a password:
 
 ```bash
-php artisan company-invitations:issue --expires="2027-01-31T23:59:00+03:00" --issued-by="Your name"
+php artisan platform-owner:save owner@example.com
 ```
 
-The code is shown only once. Enter it on the registration page.
+Sign in at `/platform`. The first sign-in shows a QR code for an authenticator app, because the panel always requires a second step. Running the command again sets a new password and a new authenticator.
+
+### 9. Register a company
+
+Registration requires a single-use invitation link, issued for one email address. Create it in the owner panel, or with a command:
+
+```bash
+php artisan company-invitations:issue admin@example.com
+```
+
+The link is shown only once and lasts 7 days. Open it in a private window to register the company. The person who registers becomes its Company Admin, and the dashboard then lists the next steps: job types, staff, teams and the first work order.
+
+Each staff account starts with a temporary password that is shown once and lasts 3 days.
+
+### 10. Or try the demo companies
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+It adds two invented companies with work orders in every status, and prints their accounts. The password of every account is `password`, so the seeder refuses to run in production.
 
 ## Inspecting the Database
 

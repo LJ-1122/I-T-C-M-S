@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\CompanyRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -90,5 +92,14 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    public function test_signing_out_makes_the_browser_forget_the_pages_that_were_open(): void
+    {
+        $user = User::factory()->withRole(CompanyRole::CompanyAdmin)->create();
+
+        $this->actingAs($user)->get(route('dashboard.company-admin'))->assertInertia(fn (Assert $page) => $this->assertTrue($page->toArray()['encryptHistory']));
+        $this->post(route('logout'))->assertRedirect(route('home'));
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $this->assertTrue($page->toArray()['clearHistory']));
     }
 }
