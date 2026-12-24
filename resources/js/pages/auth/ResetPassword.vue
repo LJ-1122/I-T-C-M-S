@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import InputError from '@/components/InputError.vue';
+import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import { ref, watchEffect } from 'vue';
+import { useI18n } from 'vue-i18n';
+import FormField from '@/components/FormField.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { update } from '@/routes/password';
 
-defineOptions({
-    layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
-    },
+const { t } = useI18n();
+
+watchEffect(() => {
+    setLayoutProps({
+        title: t('auth.resetPassword.title'),
+        description: t('auth.resetPassword.description'),
+    });
 });
 
 const props = defineProps<{
@@ -26,7 +28,7 @@ const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head :title="t('auth.resetPassword.title')" />
 
     <Form
         v-bind="update.form()"
@@ -35,46 +37,52 @@ const inputEmail = ref(props.email);
         v-slot="{ errors, processing }"
     >
         <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="email">Email</Label>
+            <FormField
+                id="email"
+                :label="t('auth.login.emailLabel')"
+                :error="errors.email"
+            >
                 <Input
                     id="email"
                     type="email"
                     name="email"
                     autocomplete="email"
                     v-model="inputEmail"
+                    dir="ltr"
                     class="mt-1 block w-full"
                     readonly
                 />
-                <InputError :message="errors.email" class="mt-2" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
+            <FormField
+                id="password"
+                :label="t('auth.newPassword')"
+                :hint="t('auth.passwordHint')"
+                :error="errors.password"
+            >
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
                     autofocus
-                    placeholder="Password"
                     :passwordrules="passwordRules"
                 />
-                <InputError :message="errors.password" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation"> Confirm password </Label>
+            <FormField
+                id="password_confirmation"
+                :label="t('auth.confirmNewPassword')"
+                :error="errors.password_confirmation"
+            >
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
-                    placeholder="Confirm password"
                     :passwordrules="passwordRules"
                 />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+            </FormField>
 
             <Button
                 type="submit"
@@ -83,7 +91,7 @@ const inputEmail = ref(props.email);
                 data-test="reset-password-button"
             >
                 <Spinner v-if="processing" />
-                Reset password
+                {{ t('auth.resetPassword.submit') }}
             </Button>
         </div>
     </Form>

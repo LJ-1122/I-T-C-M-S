@@ -1,28 +1,45 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
+import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import { MessageCircle } from '@lucide/vue';
+import { computed, watchEffect } from 'vue';
+import { useI18n } from 'vue-i18n';
+import FormField from '@/components/FormField.vue';
+import GoogleButton from '@/components/GoogleButton.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
+import { redirect } from '@/routes/google';
 import { email } from '@/routes/password';
 
-defineOptions({
-    layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
-    },
+const props = defineProps<{
+    status?: string;
+    sendsEmail: boolean;
+    whatsappNumber: string | null;
+    canUseGoogle: boolean;
+}>();
+
+const { t } = useI18n();
+
+watchEffect(() => {
+    setLayoutProps({
+        title: t('auth.forgotPassword.title'),
+        description: props.sendsEmail
+            ? t('auth.forgotPassword.description')
+            : t('auth.forgotPassword.askDescription'),
+    });
 });
 
-defineProps<{
-    status?: string;
-}>();
+const whatsappUrl = computed(() =>
+    props.whatsappNumber
+        ? `https://wa.me/${props.whatsappNumber}?text=${encodeURIComponent(t('auth.forgotPassword.whatsappMessage'))}`
+        : null,
+);
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head :title="t('auth.forgotPassword.title')" />
 
     <div
         v-if="status"
@@ -32,19 +49,26 @@ defineProps<{
     </div>
 
     <div class="space-y-6">
-        <Form v-bind="email.form()" v-slot="{ errors, processing }">
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+        <Form
+            v-if="sendsEmail"
+            v-bind="email.form()"
+            v-slot="{ errors, processing }"
+        >
+            <FormField
+                id="email"
+                :label="t('auth.login.emailLabel')"
+                :error="errors.email"
+            >
                 <Input
                     id="email"
                     type="email"
                     name="email"
                     autocomplete="off"
                     v-focus
-                    placeholder="email@example.com"
+                    dir="ltr"
+                    required
                 />
-                <InputError :message="errors.email" />
-            </div>
+            </FormField>
 
             <div class="my-6 flex items-center justify-start">
                 <Button
@@ -53,14 +77,33 @@ defineProps<{
                     data-test="email-password-reset-link-button"
                 >
                     <Spinner v-if="processing" />
-                    Email password reset link
+                    {{ t('auth.forgotPassword.submit') }}
                 </Button>
             </div>
         </Form>
 
-        <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+        <div v-if="canUseGoogle" class="grid gap-3 text-center">
+            <p class="text-sm text-muted-foreground">
+                {{ t('auth.forgotPassword.googleHint') }}
+            </p>
+            <GoogleButton as="a" :href="redirect.url()" class="w-full">
+                {{ t('auth.login.google') }}
+            </GoogleButton>
+        </div>
+        <div class="grid gap-3 text-center text-sm text-muted-foreground">
+            <p>{{ t('auth.forgotPassword.staffHint') }}</p>
+            <p>{{ t('auth.forgotPassword.adminHint') }}</p>
+        </div>
+        <Button v-if="whatsappUrl" variant="outline" class="w-full" as-child>
+            <a :href="whatsappUrl" target="_blank" rel="noopener">
+                <MessageCircle class="size-4" aria-hidden="true" />
+                {{ t('auth.forgotPassword.whatsappLink') }}
+            </a>
+        </Button>
+        <div class="text-center text-sm">
+            <TextLink :href="login()">
+                {{ t('auth.forgotPassword.back') }}
+            </TextLink>
         </div>
     </div>
 </template>

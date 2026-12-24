@@ -12,7 +12,7 @@ class DashboardController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $role = $request->user()?->companyRole() ?? abort(403, __('auth.forbidden'));
+        $role = $request->user('web')?->companyRole() ?? abort(403, __('auth.forbidden'));
 
         return to_route($role->dashboardRoute());
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordIsPermanent;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HandleLocale;
@@ -24,12 +25,20 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
         );
 
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->routeIs('platform.*')
+            ? route('platform.login')
+            : route('login'));
+
+        // A new password signs the user out on every other device.
+        $middleware->authenticateSessions();
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'locale']);
 
         $middleware->web(append: [
             HandleAppearance::class,
             HandleLocale::class,
             HandleInertiaRequests::class,
+            EnsurePasswordIsPermanent::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })

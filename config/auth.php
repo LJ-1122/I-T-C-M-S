@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PlatformOwner;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // The people who run TickLink. They belong to no company.
+        'platform' => [
+            'driver' => 'session',
+            'provider' => 'platform_owners',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'platform_owners' => [
+            'driver' => 'eloquent',
+            'model' => PlatformOwner::class,
         ],
 
         // 'users' => [

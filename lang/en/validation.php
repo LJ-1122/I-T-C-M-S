@@ -197,6 +197,12 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'team_id' => 'team',
+        'follow_up_id' => 'Follow-up',
+        'technician_id' => 'technician',
+        'job_type_id' => 'job type',
+        'scheduled_for' => 'date',
+    ],
 
 ];

@@ -40,13 +40,10 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
+        // Length and a check against leaked passwords, without rules such as
+        // "one symbol", which lead to weaker passwords (NIST SP 800-63B).
         Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
+            ? Password::min(15)->uncompromised()
             : null,
         );
     }

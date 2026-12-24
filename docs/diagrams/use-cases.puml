@@ -7,7 +7,7 @@ skinparam usecase {
   BorderColor #2F5597
 }
 
-actor "Platform Operator" as PO
+actor "Platform Owner" as PO
 actor "Company Representative" as REP
 actor "Work Order Manager\n{abstract}" as WOM
 actor "Company Admin" as CA
@@ -18,8 +18,9 @@ CA --|> WOM
 FU --|> WOM
 
 rectangle "TickLink" {
-  usecase "Issue Company\nInvitation Code" as UC01
+  usecase "Issue Company\nInvitation Link" as UC01
   usecase "Register Company" as UC02
+  usecase "View Companies\nand Their Totals" as UC23
 
   usecase "Sign In" as UC03
   usecase "Change Temporary\nPassword" as UC04
@@ -47,6 +48,7 @@ rectangle "TickLink" {
 }
 
 PO  --> UC01
+PO  --> UC23
 REP --> UC02
 
 CA --> UC03

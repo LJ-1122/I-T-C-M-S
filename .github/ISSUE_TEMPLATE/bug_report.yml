@@ -6,7 +6,7 @@ body:
     id: problem
     attributes:
       label: What happened?
-      description: Describe the problem and what you expected instead. Do not include passwords, invitation codes or customer data.
+      description: Describe the problem and what you expected instead. Do not include passwords, invitation links or customer data.
     validations:
       required: true
   - type: textarea

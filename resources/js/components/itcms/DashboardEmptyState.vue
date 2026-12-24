@@ -5,6 +5,8 @@ import { Card, CardContent } from '@/components/ui/card';
 
 defineProps<{
     icon: LucideIcon;
+    title?: string;
+    description?: string;
 }>();
 
 const { t } = useI18n();
@@ -22,11 +24,12 @@ const { t } = useI18n();
                 <component :is="icon" class="size-6" aria-hidden="true" />
             </span>
             <h2 class="text-lg font-semibold">
-                {{ t('common.noDataTitle') }}
+                {{ title ?? t('common.noDataTitle') }}
             </h2>
             <p class="max-w-md text-sm text-muted-foreground">
-                {{ t('common.noDataDescription') }}
+                {{ description ?? t('common.noDataDescription') }}
             </p>
+            <slot />
         </CardContent>
     </Card>
 </template>

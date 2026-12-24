@@ -4,17 +4,21 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * A single-use invitation that allows one company to register.
  *
  * Only the SHA-256 hash of the code is stored; the raw code exists only in
- * the issuing command's output and in the registration request.
+ * the registration link, which is shown once. Laravel keeps the last visited
+ * address in the session, so sessions are encrypted (config/session.php).
  *
  * @property int $id
  * @property string $code_hash
+ * @property string|null $email
  * @property string|null $issued_by
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $used_at
@@ -49,6 +53,16 @@ class CompanyInvitation extends Model
     }
 
     /**
+     * Lowercase, like the user emails that it is compared with.
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value): ?string => $value === null ? null : Str::lower($value));
+    }
+
+    /**
      * The company that consumed this invitation.
      *
      * @return BelongsTo<Tenant, $this>
@@ -64,6 +78,16 @@ class CompanyInvitation extends Model
     public function isUsable(): bool
     {
         return $this->used_at === null && $this->expires_at->isFuture();
+    }
+
+    /**
+     * The invitation with this code, if it can still be used.
+     */
+    public static function findUsable(string $code): ?self
+    {
+        $invitation = self::query()->where('code_hash', self::hashCode($code))->first();
+
+        return $invitation?->isUsable() ? $invitation : null;
     }
 
     /**
