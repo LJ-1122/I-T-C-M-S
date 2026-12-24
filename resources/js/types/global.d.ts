@@ -1,5 +1,6 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { FlashToast } from '@/types/ui';
 import type { SupportedLocale } from '@/i18n';
 
 // Extend ImportMeta interface for Vite...
@@ -24,6 +25,13 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             [key: string]: unknown;
+        };
+        flashDataType: {
+            toast?: FlashToast;
+            /** A new invitation link of the platform panel, shown once. */
+            invitation?: { email: string; link: string };
+            /** The temporary password of a staff account, shown once. */
+            credentials?: { name: string; email: string; password: string };
         };
     }
 }

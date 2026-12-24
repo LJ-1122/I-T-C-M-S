@@ -18,9 +18,9 @@ class RoleDashboardPagesTest extends TestCase
      * Each role with the route suffix and page component of its dashboard.
      */
     private const DASHBOARDS = [
-        'company_admin' => ['company-admin', 'dashboards/CompanyAdmin'],
-        'follow_up' => ['follow-up', 'dashboards/FollowUp'],
-        'technician' => ['technician', 'dashboards/Technician'],
+        CompanyRole::CompanyAdmin->value => ['company-admin', 'dashboards/CompanyAdmin'],
+        CompanyRole::FollowUp->value => ['follow-up', 'dashboards/FollowUp'],
+        CompanyRole::Technician->value => ['technician', 'dashboards/Technician'],
     ];
 
     /**
