@@ -19,7 +19,7 @@ return [
     'invitation_invalid' => 'This invitation is invalid or no longer available.',
     'invitation_email' => 'Use the email address that this invitation was issued for.',
     'two_factor_invalid' => 'This code is wrong or has expired. Enter the newest code from your app.',
-    'temporary_password_expired' => 'Your temporary password has expired. Ask your Company Admin for a new one.',
+    'temporary_password_expired' => 'Your temporary password has expired. Ask your Company Admin for a new one, or the TickLink team if you are the Company Admin.',
     'same_as_temporary_password' => 'Choose a password that is different from the temporary one.',
     'google_failed' => 'Google did not confirm your account. Try again, or use your password.',
     'google_unknown' => 'This Google account is not connected yet. Sign in with your password, then connect it in Settings > Security.',
