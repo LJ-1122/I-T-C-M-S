@@ -56,8 +56,11 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // A photo is uploaded while its work order is locked, so a silent bucket must not wait forever.
+            'http' => ['connect_timeout' => 5, 'timeout' => 30],
+            'retries' => 1,
             'throw' => false,
-            'report' => false,
+            'report' => true,
         ],
 
     ],

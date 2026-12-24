@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Gives a staff member a password that works only until they choose their own.
+ * Gives a person a password that works only until they choose their own.
  */
 class IssueTemporaryPassword
 {

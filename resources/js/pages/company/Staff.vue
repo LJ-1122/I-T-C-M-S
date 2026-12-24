@@ -4,19 +4,17 @@ import { KeyRound, Pencil, UserPlus, Users } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppDialogContent from '@/components/AppDialogContent.vue';
-import CopyField from '@/components/CopyField.vue';
 import FormField from '@/components/FormField.vue';
 import FormSelect from '@/components/FormSelect.vue';
 import DashboardEmptyState from '@/components/itcms/DashboardEmptyState.vue';
 import DashboardHeader from '@/components/itcms/DashboardHeader.vue';
+import NewCredentials from '@/components/NewCredentials.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { useKeptFlash } from '@/composables/useKeptFlash';
-import { login } from '@/routes';
 import { resetPassword, store, update } from '@/routes/staff';
 import type { CompanyRole } from '@/types';
 
@@ -54,35 +52,10 @@ const roles = computed(() =>
     })),
 );
 
-// The server cannot show the password again, so it stays while it still works.
-const newest = useKeptFlash('credentials');
-const credentials = computed(() =>
-    props.staff.some(
-        ({ email, password }) =>
-            email === newest.value?.email && password === 'temporary',
-    )
-        ? newest.value
-        : undefined,
-);
-const signInUrl = computed(
-    () =>
-        new URL(
-            login.url(),
-            typeof window === 'undefined'
-                ? 'http://localhost'
-                : window.location.origin,
-        ).href,
-);
-const whatsappHref = computed(() =>
-    credentials.value
-        ? `https://wa.me/?text=${encodeURIComponent(
-              t('staff.whatsappMessage', {
-                  link: signInUrl.value,
-                  email: credentials.value.email,
-                  password: credentials.value.password,
-              }),
-          )}`
-        : '',
+const waiting = computed(() =>
+    props.staff
+        .filter(({ password }) => password === 'temporary')
+        .map(({ email }) => email),
 );
 
 function open(person: Person | null) {
@@ -131,29 +104,7 @@ function reset() {
             </template>
         </DashboardHeader>
 
-        <div
-            v-if="credentials"
-            class="grid gap-3 rounded-lg bg-primary/10 p-4 dark:bg-primary/25"
-            role="status"
-            data-test="new-credentials"
-        >
-            <p class="text-sm font-medium">
-                {{ t('staff.passwordReady', { name: credentials.name }) }}
-            </p>
-            <CopyField
-                :label="t('staff.temporaryPassword')"
-                :value="credentials.password"
-            />
-            <Button as-child class="w-full sm:w-fit">
-                <a
-                    :href="whatsappHref"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    {{ t('platform.invitations.sendWhatsapp') }}
-                </a>
-            </Button>
-        </div>
+        <NewCredentials :waiting="waiting" />
 
         <DashboardEmptyState
             v-if="props.staff.length === 0"

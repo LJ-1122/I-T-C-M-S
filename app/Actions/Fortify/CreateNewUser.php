@@ -30,8 +30,13 @@ class CreateNewUser implements CreatesNewUsers
         // The code comes first: without a usable one, nothing here says whether an email has an account.
         $code = Validator::make($input, ['invitation_code' => ['required', 'string', 'max:100']])->validate()['invitation_code'];
 
-        if (CompanyInvitation::findUsable($code) === null) {
-            throw $this->invalidInvitation();
+        $invitedEmail = (CompanyInvitation::findUsable($code) ?? throw $this->invalidInvitation())->email;
+        $email = Str::lower($input['email'] ?? '');
+
+        // The code belongs to one email address, so a forwarded link cannot register another one. Checked
+        // before the rules below, whose "unique" would tell the holder of a link which emails have an account.
+        if ($invitedEmail !== null && $email !== '' && $email !== $invitedEmail) {
+            throw ValidationException::withMessages(['email' => __('auth.invitation_email')]);
         }
 
         $validated = Validator::make($input, [
@@ -52,13 +57,6 @@ class CreateNewUser implements CreatesNewUsers
 
             if ($invitation === null || ! $invitation->isUsable()) {
                 throw $this->invalidInvitation();
-            }
-
-            // The code belongs to one email address, so a forwarded link cannot register another one.
-            if ($invitation->email !== null && $invitation->email !== Str::lower($validated['email'])) {
-                throw ValidationException::withMessages([
-                    'email' => __('auth.invitation_email'),
-                ]);
             }
 
             $role = Role::query()
