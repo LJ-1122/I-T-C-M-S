@@ -15,8 +15,15 @@ pg_dump --format=custom --no-owner --no-privileges --file="$file" "$DATABASE_URL
 pg_restore --list "$file" | grep -q 'TABLE DATA public users '
 
 # The keys go through standard input, so they never show in the list of processes.
-printf 'user = "%s:%s"\n' "$BUCKET_KEY_ID" "$BUCKET_SECRET" |
+status="$(printf 'user = "%s:%s"\n' "$BUCKET_KEY_ID" "$BUCKET_SECRET" |
     curl --config - --fail --silent --show-error --max-time 600 --retry 3 \
-        --aws-sigv4 "aws:amz:$BUCKET_REGION:s3" --upload-file "$file" "$BUCKET_URL/$name"
+        --output /dev/null --write-out '%{http_code}' \
+        --aws-sigv4 "aws:amz:$BUCKET_REGION:s3" --upload-file "$file" "$BUCKET_URL/$name")"
+
+# curl does not count a redirect as an error, but then nothing was saved.
+if [ "$status" != 200 ]; then
+    echo "The bucket answered $status, so $name was not saved." >&2
+    exit 1
+fi
 
 echo "Saved $name ($(wc -c < "$file") bytes)"
