@@ -216,6 +216,22 @@ class RegistrationTest extends TestCase
         $this->assertNull($invitation->refresh()->used_at);
     }
 
+    public function test_an_invitation_does_not_say_whether_another_email_has_an_account(): void
+    {
+        $invitation = $this->createInvitation(self::CODE, email: 'admin@horizon.test');
+        User::factory()->create(['email' => 'taken@else.test']);
+
+        foreach (['taken@else.test', 'Taken@Else.test', 'free@else.test'] as $email) {
+            $this->post(route('register.store'), $this->registrationData(['email' => $email]))
+                ->assertSessionHasErrors(['email' => __('auth.invitation_email')]);
+        }
+
+        $this->post(route('register.store'), $this->registrationData(['email' => '']))
+            ->assertSessionHasErrors(['email' => 'The email field is required.']);
+
+        $this->assertNull($invitation->refresh()->used_at);
+    }
+
     public function test_an_invitation_without_an_email_still_needs_verification(): void
     {
         $this->createInvitation(self::CODE);
