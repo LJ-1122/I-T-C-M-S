@@ -33,14 +33,34 @@ Each company has three fixed roles. A team is one Follow-up and their technician
 
 The platform owner issues the invitation link that a company needs to register, in a separate panel at `/platform`. The panel shows how many users and work orders each company has, and never a company's data.
 
-## Use Case Diagram
+## Diagrams
+
+### Use Cases
+
+Who can do what in TickLink.
 
 ![Use case diagram for the Platform Owner, Company Representative, Company Admin, Follow-up and Technician](docs/diagrams/use-cases.svg)
 
-The diagram is drawn from [docs/diagrams/use-cases.puml](docs/diagrams/use-cases.puml). After changing the `.puml` file, generate the image again with Docker:
+### Database
+
+Every table in the shaded box belongs to a company through `tenant_id`. A blue line is a composite foreign key that includes `tenant_id`, so PostgreSQL itself refuses a link to a row of another company.
+
+![Entity relationship diagram: tenants, users, roles, teams, job types and work orders, with the rounds, photos and events of each work order](docs/diagrams/database.svg)
+
+### Work Order Life Cycle
+
+Each arrow is a change of status, or a new technician. Blue arrows belong to the Company Admin and the team's Follow-up, and orange arrows to the assigned technician. APPROVED and CANCELLED are final, and the server refuses every other change of status.
+
+![State diagram of a work order: from NEW through ASSIGNED, IN_PROGRESS and SUBMITTED to APPROVED, with RETURNED for corrections and CANCELLED](docs/diagrams/work-order-states.svg)
+
+### Updating the Diagrams
+
+Each image is drawn from the `.puml` file with the same name in [docs/diagrams](docs/diagrams). After changing one, generate the images again with Docker, in Git Bash on Windows:
 
 ```bash
-docker run --rm -i plantuml/plantuml -tsvg -pipe < docs/diagrams/use-cases.puml > docs/diagrams/use-cases.svg
+for name in use-cases database work-order-states; do
+  docker run --rm -i plantuml/plantuml -tsvg -pipe < docs/diagrams/$name.puml > docs/diagrams/$name.svg
+done
 ```
 
 ## Technology Stack
