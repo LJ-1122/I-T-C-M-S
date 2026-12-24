@@ -78,9 +78,9 @@ describe('the Welcome page', () => {
     it.each([
         [
             'en',
-            'Hello, I would like an invitation code to register my company on TickLink.',
+            'Hello, I would like an invitation link to register my company on TickLink.',
         ],
-        ['ar', 'مرحبًا، أرغب في الحصول على رمز دعوة لتسجيل شركتي في TickLink.'],
+        ['ar', 'مرحبًا، أرغب في الحصول على رابط دعوة لتسجيل شركتي في TickLink.'],
     ] as const)(
         'opens a WhatsApp chat with a ready message in %s',
         async (locale, message) => {

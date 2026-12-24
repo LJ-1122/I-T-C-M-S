@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import { Form, Head, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
+import FormField from '@/components/FormField.vue';
+import GoogleButton from '@/components/GoogleButton.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -13,6 +15,7 @@ import { Spinner } from '@/components/ui/spinner';
 /* @chisel-registration */
 import { register } from '@/routes';
 /* @end-chisel-registration */
+import { redirect } from '@/routes/google';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 /* @chisel-passkeys */
@@ -22,9 +25,12 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    canUseGoogle: boolean;
 }>();
 
 const { t } = useI18n();
+// Another page may send the user here with a reason, such as an expired temporary password.
+const page = usePage();
 
 watchEffect(() => {
     setLayoutProps({
@@ -45,7 +51,22 @@ watchEffect(() => {
     </div>
 
     <!-- @chisel-passkeys -->
-    <PasskeyVerify />
+    <PasskeyVerify>
+        <template v-if="canUseGoogle" #default>
+            <GoogleButton
+                as="a"
+                :href="redirect.url()"
+                class="w-full"
+                data-test="google-sign-in"
+            >
+                {{ t('auth.login.google') }}
+            </GoogleButton>
+            <InputError
+                class="text-center"
+                :message="page.props.errors.google"
+            />
+        </template>
+    </PasskeyVerify>
     <!-- @end-chisel-passkeys -->
 
     <Form
@@ -55,8 +76,11 @@ watchEffect(() => {
         class="flex flex-col gap-6"
     >
         <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="email">{{ t('auth.login.emailLabel') }}</Label>
+            <FormField
+                id="email"
+                :label="t('auth.login.emailLabel')"
+                :error="errors.email ?? page.props.errors.email"
+            >
                 <Input
                     id="email"
                     type="email"
@@ -67,14 +91,14 @@ watchEffect(() => {
                     autocomplete="email"
                     :placeholder="t('auth.login.emailPlaceholder')"
                 />
-                <InputError :message="errors.email" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password">{{
-                        t('auth.login.passwordLabel')
-                    }}</Label>
+            <FormField
+                id="password"
+                :label="t('auth.login.passwordLabel')"
+                :error="errors.password"
+            >
+                <template #aside>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
@@ -83,7 +107,7 @@ watchEffect(() => {
                     >
                         {{ t('auth.login.forgotPassword') }}
                     </TextLink>
-                </div>
+                </template>
                 <PasswordInput
                     id="password"
                     name="password"
@@ -92,12 +116,17 @@ watchEffect(() => {
                     autocomplete="current-password"
                     :placeholder="t('auth.login.passwordPlaceholder')"
                 />
-                <InputError :message="errors.password" />
-            </div>
+            </FormField>
 
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center gap-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                    <!-- Without its own name, it keeps the language of the first load. -->
+                    <Checkbox
+                        id="remember"
+                        name="remember"
+                        :tabindex="3"
+                        :aria-label="t('auth.login.rememberMe')"
+                    />
                     <span>{{ t('auth.login.rememberMe') }}</span>
                 </Label>
             </div>

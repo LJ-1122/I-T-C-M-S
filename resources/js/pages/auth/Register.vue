@@ -1,27 +1,34 @@
 <script setup lang="ts">
-import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import { Form, Head, Link, setLayoutProps } from '@inertiajs/vue3';
 import { watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
+import FormField from '@/components/FormField.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { login } from '@/routes';
+import { home, login } from '@/routes';
 import { store } from '@/routes/register';
 
-defineProps<{
+const props = defineProps<{
     passwordRules: string;
+    /** Set when the page was opened from a working invitation link. */
+    invitation: { code: string; email: string | null } | null;
+    invitationInvalid: boolean;
 }>();
 
 const { t } = useI18n();
 
 watchEffect(() => {
     setLayoutProps({
-        title: t('auth.register.title'),
-        description: t('auth.register.description'),
+        title: props.invitationInvalid
+            ? t('auth.register.invalidLinkTitle')
+            : t('auth.register.title'),
+        description: props.invitationInvalid
+            ? t('auth.register.invalidLinkDescription')
+            : t('auth.register.description'),
     });
 });
 </script>
@@ -29,17 +36,49 @@ watchEffect(() => {
 <template>
     <Head :title="t('auth.register.metaTitle')" />
 
+    <div v-if="invitationInvalid" class="flex flex-col gap-6">
+        <Button class="w-full" as-child>
+            <Link :href="home()">{{ t('auth.register.backHome') }}</Link>
+        </Button>
+
+        <p class="text-center text-sm text-muted-foreground">
+            {{ t('auth.register.alreadyRegistered') }}
+            <TextLink :href="login()">
+                {{ t('auth.register.loginLink') }}
+            </TextLink>
+        </p>
+    </div>
+
     <Form
+        v-else
         v-bind="store.form()"
         :reset-on-success="['password', 'password_confirmation']"
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
         <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="invitation_code">
-                    {{ t('auth.register.invitationCodeLabel') }}
-                </Label>
+            <div v-if="invitation" class="grid gap-2">
+                <p
+                    class="rounded-lg bg-primary/10 p-3 text-sm font-medium text-foreground dark:bg-primary/25"
+                    data-test="invitation-notice"
+                >
+                    {{ t('auth.register.invitedNotice') }}
+                </p>
+                <input
+                    type="hidden"
+                    name="invitation_code"
+                    :value="invitation.code"
+                />
+                <InputError :message="errors.invitation_code" />
+            </div>
+
+            <FormField
+                v-else
+                id="invitation_code"
+                :label="t('auth.register.invitationCodeLabel')"
+                :hint="t('auth.register.invitationCodeHint')"
+                :error="errors.invitation_code"
+            >
                 <Input
                     id="invitation_code"
                     type="text"
@@ -52,25 +91,18 @@ watchEffect(() => {
                     spellcheck="false"
                     name="invitation_code"
                     :placeholder="t('auth.register.invitationCodePlaceholder')"
-                    aria-describedby="invitation_code_hint"
                 />
-                <p
-                    id="invitation_code_hint"
-                    class="text-xs text-muted-foreground"
-                >
-                    {{ t('auth.register.invitationCodeHint') }}
-                </p>
-                <InputError :message="errors.invitation_code" />
-            </div>
+            </FormField>
 
             <h2 class="text-sm font-semibold">
                 {{ t('auth.register.companySectionTitle') }}
             </h2>
 
-            <div class="grid gap-2">
-                <Label for="company_name">
-                    {{ t('auth.register.companyNameLabel') }}
-                </Label>
+            <FormField
+                id="company_name"
+                :label="t('auth.register.companyNameLabel')"
+                :error="errors.company_name"
+            >
                 <Input
                     id="company_name"
                     type="text"
@@ -80,16 +112,14 @@ watchEffect(() => {
                     name="company_name"
                     :placeholder="t('auth.register.companyNamePlaceholder')"
                 />
-                <InputError :message="errors.company_name" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="legal_name">
-                    {{ t('auth.register.legalNameLabel') }}
-                    <span class="font-normal text-muted-foreground">
-                        ({{ t('auth.register.optional') }})
-                    </span>
-                </Label>
+            <FormField
+                id="legal_name"
+                :label="t('auth.register.legalNameLabel')"
+                :optional="t('auth.register.optional')"
+                :error="errors.legal_name"
+            >
                 <Input
                     id="legal_name"
                     type="text"
@@ -98,16 +128,14 @@ watchEffect(() => {
                     name="legal_name"
                     :placeholder="t('auth.register.legalNamePlaceholder')"
                 />
-                <InputError :message="errors.legal_name" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="company_email">
-                    {{ t('auth.register.companyEmailLabel') }}
-                    <span class="font-normal text-muted-foreground">
-                        ({{ t('auth.register.optional') }})
-                    </span>
-                </Label>
+            <FormField
+                id="company_email"
+                :label="t('auth.register.companyEmailLabel')"
+                :optional="t('auth.register.optional')"
+                :error="errors.company_email"
+            >
                 <Input
                     id="company_email"
                     type="email"
@@ -117,16 +145,14 @@ watchEffect(() => {
                     name="company_email"
                     :placeholder="t('auth.register.companyEmailPlaceholder')"
                 />
-                <InputError :message="errors.company_email" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="company_phone">
-                    {{ t('auth.register.companyPhoneLabel') }}
-                    <span class="font-normal text-muted-foreground">
-                        ({{ t('auth.register.optional') }})
-                    </span>
-                </Label>
+            <FormField
+                id="company_phone"
+                :label="t('auth.register.companyPhoneLabel')"
+                :optional="t('auth.register.optional')"
+                :error="errors.company_phone"
+            >
                 <Input
                     id="company_phone"
                     type="tel"
@@ -136,17 +162,17 @@ watchEffect(() => {
                     name="company_phone"
                     :placeholder="t('auth.register.companyPhonePlaceholder')"
                 />
-                <InputError :message="errors.company_phone" />
-            </div>
+            </FormField>
 
             <h2 class="text-sm font-semibold">
                 {{ t('auth.register.adminSectionTitle') }}
             </h2>
 
-            <div class="grid gap-2">
-                <Label for="name">
-                    {{ t('auth.register.adminNameLabel') }}
-                </Label>
+            <FormField
+                id="name"
+                :label="t('auth.register.adminNameLabel')"
+                :error="errors.name"
+            >
                 <Input
                     id="name"
                     type="text"
@@ -156,11 +182,18 @@ watchEffect(() => {
                     name="name"
                     :placeholder="t('auth.register.adminNamePlaceholder')"
                 />
-                <InputError :message="errors.name" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="email">{{ t('auth.register.emailLabel') }}</Label>
+            <FormField
+                id="email"
+                :label="t('auth.register.emailLabel')"
+                :hint="
+                    invitation?.email
+                        ? t('auth.register.invitedEmailHint')
+                        : undefined
+                "
+                :error="errors.email"
+            >
                 <Input
                     id="email"
                     type="email"
@@ -170,14 +203,18 @@ watchEffect(() => {
                     autocomplete="email"
                     name="email"
                     :placeholder="t('auth.register.emailPlaceholder')"
+                    :default-value="invitation?.email ?? undefined"
+                    :readonly="Boolean(invitation?.email)"
+                    class="read-only:bg-muted read-only:text-muted-foreground"
                 />
-                <InputError :message="errors.email" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="password">
-                    {{ t('auth.register.passwordLabel') }}
-                </Label>
+            <FormField
+                id="password"
+                :label="t('auth.register.passwordLabel')"
+                :hint="t('auth.passwordHint')"
+                :error="errors.password"
+            >
                 <PasswordInput
                     id="password"
                     required
@@ -187,13 +224,13 @@ watchEffect(() => {
                     :placeholder="t('auth.register.passwordPlaceholder')"
                     :passwordrules="passwordRules"
                 />
-                <InputError :message="errors.password" />
-            </div>
+            </FormField>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation">
-                    {{ t('auth.register.confirmPasswordLabel') }}
-                </Label>
+            <FormField
+                id="password_confirmation"
+                :label="t('auth.register.confirmPasswordLabel')"
+                :error="errors.password_confirmation"
+            >
                 <PasswordInput
                     id="password_confirmation"
                     required
@@ -203,8 +240,7 @@ watchEffect(() => {
                     :placeholder="t('auth.register.confirmPasswordPlaceholder')"
                     :passwordrules="passwordRules"
                 />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+            </FormField>
 
             <Button
                 type="submit"

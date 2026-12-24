@@ -16,7 +16,7 @@ class EnsureUserHasRole
      */
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if (! $request->user()?->hasRole(CompanyRole::from($role))) {
+        if (! $request->user('web')?->hasRole(CompanyRole::from($role))) {
             abort(403, __('auth.forbidden'));
         }
 

@@ -12,11 +12,16 @@ class HomeController extends Controller
      */
     public function __invoke(): Response
     {
-        // A wa.me link takes digits only, in international format.
-        $number = preg_replace('/\D/', '', (string) config('services.whatsapp.number'));
-
         return Inertia::render('Welcome', [
-            'whatsappNumber' => $number ?: null,
+            'whatsappNumber' => self::whatsappNumber(),
         ]);
+    }
+
+    /**
+     * A wa.me link takes digits only, in international format.
+     */
+    public static function whatsappNumber(): ?string
+    {
+        return preg_replace('/\D/', '', (string) config('services.whatsapp.number')) ?: null;
     }
 }

@@ -36,7 +36,10 @@ const roleIcons: Record<CompanyRole, LucideIcon> = {
         class="flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-card px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-6"
     >
         <div class="flex min-w-0 items-center gap-2">
-            <SidebarTrigger class="-ms-1" />
+            <SidebarTrigger
+                class="-ms-1"
+                :aria-label="t('common.toggleSidebar')"
+            />
             <!-- Only the icon fits on the narrowest phones -->
             <Link
                 :href="dashboard()"

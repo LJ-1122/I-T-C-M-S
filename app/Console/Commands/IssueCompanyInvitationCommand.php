@@ -2,12 +2,16 @@
 
 namespace App\Console\Commands;
 
-use App\Models\CompanyInvitation;
+use App\Actions\IssueCompanyInvitation;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Console\PromptsForMissingInput;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
-class IssueCompanyInvitationCommand extends Command
+class IssueCompanyInvitationCommand extends Command implements PromptsForMissingInput
 {
     /**
      * The name and signature of the console command.
@@ -15,8 +19,9 @@ class IssueCompanyInvitationCommand extends Command
      * @var string
      */
     protected $signature = 'company-invitations:issue
-        {--expires= : Expiry as ISO 8601 with an explicit offset or Z, e.g. "2027-01-31T23:59:00+03:00" or "2027-01-31T20:59:00Z"}
-        {--issued-by= : Label identifying the platform operator issuing the invitation}';
+        {email : Email address of the person who will become the Company Admin}
+        {--expires= : Expiry, 7 days from now by default, as ISO 8601 with an explicit offset or Z, e.g. "2027-01-31T23:59:00+03:00" or "2027-01-31T20:59:00Z"}
+        {--issued-by=TickLink : Label identifying the platform owner issuing the invitation}';
 
     /**
      * ISO 8601 date-time that must end in "Z" or a "+HH:MM" / "-HH:MM" offset.
@@ -28,14 +33,26 @@ class IssueCompanyInvitationCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Issue a single-use company registration invitation code';
+    protected $description = 'Issue a single-use link that lets one company register';
 
-    public function handle(): int
+    /**
+     * The question for an email address that was left out.
+     *
+     * @return array<string, string>
+     */
+    protected function promptForMissingArgumentsUsing(): array
+    {
+        return ['email' => 'Email address of the Company Admin'];
+    }
+
+    public function handle(IssueCompanyInvitation $issue): int
     {
         $validator = Validator::make([
-            'expires' => $this->option('expires'),
+            'email' => Str::lower((string) $this->argument('email')),
+            'expires' => $this->option('expires') ?? now('Asia/Amman')->addDays(IssueCompanyInvitation::DEFAULT_DAYS)->toIso8601String(),
             'issued_by' => $this->option('issued-by'),
         ], [
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'expires' => ['bail', 'required', 'string', 'regex:'.self::EXPIRES_FORMAT, 'date', 'after:now'],
             'issued_by' => ['required', 'string', 'max:255'],
         ], [
@@ -51,27 +68,20 @@ class IssueCompanyInvitationCommand extends Command
         }
 
         $validated = $validator->validated();
-        $code = CompanyInvitation::generateCode();
-
         $expiresAt = CarbonImmutable::parse($validated['expires']);
 
-        $invitation = new CompanyInvitation;
-        $invitation->code_hash = CompanyInvitation::hashCode($code);
-        $invitation->issued_by = $validated['issued_by'];
-        // Eloquent stores the wall-clock time without converting offsets, so convert to UTC first.
-        $invitation->expires_at = $expiresAt->utc();
-        $invitation->save();
+        [$invitation, $link] = $issue->handle($validated['email'], $validated['issued_by'], $expiresAt);
 
-        $this->info(sprintf('Company invitation #%d issued.', $invitation->id));
+        $this->info(sprintf('Company invitation #%d issued for %s.', $invitation->id, $validated['email']));
         $this->line(sprintf(
             'Expires: %s (%s UTC)',
             $expiresAt->format('Y-m-d H:i:s P'),
             $invitation->expires_at->format('Y-m-d H:i:s'),
         ));
         $this->newLine();
-        $this->line($code);
+        $this->line($link);
         $this->newLine();
-        $this->warn('This code is shown only once and cannot be recovered. Send it to the company securely.');
+        $this->warn('This link is shown only once and cannot be recovered. Send it only to the person it was issued for.');
 
         return self::SUCCESS;
     }

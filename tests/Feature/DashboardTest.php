@@ -27,12 +27,12 @@ class DashboardTest extends TestCase
             ->assertRedirect(route('verification.notice'));
     }
 
-    #[TestWith(['company_admin', 'dashboard.company-admin'])]
-    #[TestWith(['follow_up', 'dashboard.follow-up'])]
-    #[TestWith(['technician', 'dashboard.technician'])]
-    public function test_users_are_redirected_to_the_dashboard_of_their_role(string $role, string $route): void
+    #[TestWith([CompanyRole::CompanyAdmin, 'dashboard.company-admin'])]
+    #[TestWith([CompanyRole::FollowUp, 'dashboard.follow-up'])]
+    #[TestWith([CompanyRole::Technician, 'dashboard.technician'])]
+    public function test_users_are_redirected_to_the_dashboard_of_their_role(CompanyRole $role, string $route): void
     {
-        $this->actingAs(User::factory()->withRole(CompanyRole::from($role))->create())
+        $this->actingAs(User::factory()->withRole($role)->create())
             ->get(route('dashboard'))
             ->assertRedirect(route($route));
     }

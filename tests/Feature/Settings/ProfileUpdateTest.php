@@ -29,79 +29,31 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
-                'email' => 'test@example.com',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('profile.edit'));
 
-        $user->refresh();
-
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
+        $this->assertSame('Test User', $user->refresh()->name);
     }
 
-    public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in()
+    public function test_the_email_cannot_be_changed_and_the_account_keeps_working(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['email' => 'ali@example.com']);
 
-        $this
-            ->actingAs($user)
-            ->patch(route('profile.update'), [
-                'name' => 'Test User',
-                'email' => 'Test@Example.com',
-            ])
+        // A changed email could not be verified, and would lock the user out.
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => 'Test User', 'email' => 'new@example.com'])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('test@example.com', $user->refresh()->email);
+        $this->assertSame('ali@example.com', $user->refresh()->email);
+        $this->assertNotNull($user->email_verified_at);
 
         $this->post(route('logout'));
-
-        $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
-            'password' => 'password',
-        ]);
+        $this->post(route('login.store'), ['email' => 'ali@example.com', 'password' => 'password']);
 
         $this->assertAuthenticatedAs($user);
-    }
-
-    public function test_email_must_be_unique_regardless_of_case()
-    {
-        User::factory()->create(['email' => 'taken@example.com']);
-
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->from(route('profile.edit'))
-            ->patch(route('profile.update'), [
-                'name' => 'Test User',
-                'email' => 'Taken@Example.com',
-            ]);
-
-        $response
-            ->assertSessionHasErrors('email')
-            ->assertRedirect(route('profile.edit'));
-    }
-
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()
-    {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->patch(route('profile.update'), [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
-
-        $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
     public function test_users_cannot_delete_their_own_account(): void

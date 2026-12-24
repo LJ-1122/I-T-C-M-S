@@ -1,0 +1,47 @@
+@startuml TickLink_Work_Order_States
+hide empty description
+skinparam nodesep 25
+skinparam ArrowFontSize 14
+skinparam state {
+  BackgroundColor White
+  BorderColor #2F5597
+  FontSize 14
+}
+skinparam legend {
+  BackgroundColor White
+  BorderColor #A6A6A6
+  FontSize 14
+}
+
+' The colour of an arrow says who acts.
+!$manager = "#2F5597"
+!$technician = "#C55A11"
+
+[*] -[$manager]-> NEW : **Create**\nWork Order Manager
+NEW -[$manager]-> ASSIGNED : **Assign** a technician\nWork Order Manager
+ASSIGNED -[$manager]-> ASSIGNED : **Reassign**\nWork Order Manager
+ASSIGNED -[$technician]-> IN_PROGRESS : **Start**\nTechnician
+IN_PROGRESS -[$manager]-> ASSIGNED : **Reassign**\nWork Order Manager
+IN_PROGRESS -[$technician]-> SUBMITTED : **Submit** notes and photos\nTechnician
+SUBMITTED -[$manager]-> APPROVED : **Approve**\nWork Order Manager
+SUBMITTED -[$manager]-> RETURNED : **Return** with a reason\nWork Order Manager
+RETURNED -[$technician]-> SUBMITTED : **Resubmit** notes and photos\nTechnician
+RETURNED -[$manager]-> RETURNED : **Reassign**\nWork Order Manager
+
+NEW -[$manager,dashed]-> CANCELLED : **Cancel**
+ASSIGNED -[$manager,dashed]-> CANCELLED : **Cancel**
+IN_PROGRESS -[$manager,dashed]-> CANCELLED : **Cancel**
+RETURNED -[$manager,dashed]-> CANCELLED : **Cancel**
+
+APPROVED --> [*]
+CANCELLED --> [*]
+
+legend bottom left
+  <color:$manager>**Blue**</color>: the Work Order Manager acts. This is a Company Admin, or the Follow-up of the team.
+  <color:$technician>**Orange**</color>: the assigned technician acts.
+  **Submit** and **Resubmit** need notes and at least one photo. **Cancel** needs a reason.
+  **Assign** and **Reassign** need a technician of the work order's team.
+  **Reassign** closes an unfinished round, and the new technician starts an empty one.
+  In NEW and ASSIGNED a Company Admin can also change the team. The status stays.
+endlegend
+@enduml

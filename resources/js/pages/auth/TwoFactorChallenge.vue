@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref, watchEffect } from 'vue';
+import { useI18n } from 'vue-i18n';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,24 +13,23 @@ import {
 import { store } from '@/routes/two-factor/login';
 import type { TwoFactorConfigContent } from '@/types';
 
+const { t } = useI18n();
 const showRecoveryInput = ref<boolean>(false);
 const code = ref<string>('');
 
 const authConfigContent = computed<TwoFactorConfigContent>(() => {
     if (showRecoveryInput.value) {
         return {
-            title: 'Recovery code',
-            description:
-                'Please confirm access to your account by entering one of your emergency recovery codes.',
-            buttonText: 'login using an authentication code',
+            title: t('auth.twoFactor.recoveryTitle'),
+            description: t('auth.twoFactor.recoveryDescription'),
+            buttonText: t('auth.twoFactor.useCode'),
         };
     }
 
     return {
-        title: 'Authentication code',
-        description:
-            'Enter the authentication code provided by your authenticator application.',
-        buttonText: 'login using a recovery code',
+        title: t('auth.twoFactor.title'),
+        description: t('auth.twoFactor.description'),
+        buttonText: t('auth.twoFactor.useRecovery'),
     };
 });
 
@@ -48,7 +48,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 </script>
 
 <template>
-    <Head title="Two-factor authentication" />
+    <Head :title="t('auth.twoFactor.title')" />
 
     <div class="space-y-6">
         <template v-if="!showRecoveryInput">
@@ -70,6 +70,11 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                             :maxlength="6"
                             :disabled="processing"
                             autofocus
+                            :aria-label="t('auth.twoFactor.title')"
+                            :aria-invalid="errors.code ? true : undefined"
+                            :aria-describedby="
+                                errors.code ? 'code-error' : undefined
+                            "
                         >
                             <InputOTPGroup dir="ltr">
                                 <InputOTPSlot
@@ -80,13 +85,12 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                             </InputOTPGroup>
                         </InputOTP>
                     </div>
-                    <InputError :message="errors.code" />
+                    <InputError id="code-error" :message="errors.code" />
                 </div>
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
-                >
+                <Button type="submit" class="w-full" :disabled="processing">{{
+                    t('auth.twoFactor.submit')
+                }}</Button>
                 <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
                     <button
                         type="button"
                         class="text-highlight underline decoration-highlight/40 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
@@ -108,17 +112,21 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 <Input
                     name="recovery_code"
                     type="text"
-                    placeholder="Enter recovery code"
+                    :aria-label="t('auth.twoFactor.recoveryTitle')"
+                    :aria-invalid="errors.recovery_code ? true : undefined"
+                    :aria-describedby="
+                        errors.recovery_code ? 'code-error' : undefined
+                    "
+                    dir="ltr"
                     v-focus
                     required
                 />
-                <InputError :message="errors.recovery_code" />
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
-                >
+                <InputError id="code-error" :message="errors.recovery_code" />
+                <Button type="submit" class="w-full" :disabled="processing">{{
+                    t('auth.twoFactor.submit')
+                }}</Button>
 
                 <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
                     <button
                         type="button"
                         class="text-highlight underline decoration-highlight/40 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"

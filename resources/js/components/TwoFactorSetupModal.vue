@@ -3,12 +3,13 @@ import { Form } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { Check, Copy, ScanLine } from '@lucide/vue';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import AlertError from '@/components/AlertError.vue';
+import AppDialogContent from '@/components/AppDialogContent.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
@@ -31,6 +32,7 @@ type Props = {
 const props = defineProps<Props>();
 const isOpen = defineModel<boolean>('isOpen');
 
+const { t } = useI18n();
 const { copy, copied } = useClipboard();
 const { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } =
     useTwoFactorAuth();
@@ -43,26 +45,24 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
-            description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+            title: t('settings.twoFactor.enabledTitle'),
+            description: t('settings.twoFactor.setupDescription'),
+            buttonText: t('common.close'),
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: t('settings.twoFactor.verifyTitle'),
+            description: t('settings.twoFactor.verifyDescription'),
+            buttonText: t('auth.twoFactor.submit'),
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
-        description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+        title: t('settings.twoFactor.enable'),
+        description: t('settings.twoFactor.setupDescription'),
+        buttonText: t('auth.twoFactor.submit'),
     };
 });
 
@@ -108,7 +108,7 @@ watch(
 
 <template>
     <Dialog :open="isOpen" @update:open="isOpen = $event">
-        <DialogContent class="sm:max-w-md">
+        <AppDialogContent class="sm:max-w-md">
             <DialogHeader class="flex items-center justify-center">
                 <div
                     class="mb-3 w-auto rounded-full border border-border bg-card p-0.5 shadow-sm"
@@ -188,9 +188,9 @@ watch(
                             <div
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
-                            <span class="relative bg-background px-2 py-1"
-                                >or, enter the code manually</span
-                            >
+                            <span class="relative bg-background px-2 py-1">{{
+                                t('settings.twoFactor.manualKey')
+                            }}</span>
                         </div>
 
                         <div
@@ -208,11 +208,17 @@ watch(
                                 <template v-else>
                                     <input
                                         type="text"
+                                        dir="ltr"
+                                        :aria-label="
+                                            t('settings.twoFactor.manualKey')
+                                        "
                                         readonly
                                         :value="manualSetupKey"
                                         class="h-full w-full bg-background p-3 text-foreground"
                                     />
                                     <button
+                                        type="button"
+                                        :aria-label="t('common.copy')"
                                         @click="copy(manualSetupKey || '')"
                                         class="relative block h-auto border-s border-border px-3 hover:bg-muted"
                                     >
@@ -251,6 +257,15 @@ watch(
                                     :maxlength="6"
                                     :disabled="processing"
                                     autofocus
+                                    :aria-label="
+                                        t('settings.twoFactor.verifyTitle')
+                                    "
+                                    :aria-invalid="
+                                        errors?.code ? true : undefined
+                                    "
+                                    :aria-describedby="
+                                        errors?.code ? 'code-error' : undefined
+                                    "
                                 >
                                     <InputOTPGroup dir="ltr">
                                         <InputOTPSlot
@@ -260,7 +275,10 @@ watch(
                                         />
                                     </InputOTPGroup>
                                 </InputOTP>
-                                <InputError :message="errors?.code" />
+                                <InputError
+                                    id="code-error"
+                                    :message="errors?.code"
+                                />
                             </div>
 
                             <div class="flex w-full items-center space-x-5">
@@ -271,20 +289,20 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    {{ t('common.back') }}
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    {{ t('common.confirm') }}
                                 </Button>
                             </div>
                         </div>
                     </Form>
                 </template>
             </div>
-        </DialogContent>
+        </AppDialogContent>
     </Dialog>
 </template>

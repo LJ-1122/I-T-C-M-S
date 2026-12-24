@@ -1,0 +1,181 @@
+@startuml TickLink_Database
+hide circle
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 36
+skinparam ranksep 40
+skinparam ArrowFontSize 14
+skinparam class {
+  BackgroundColor White
+  BorderColor #2F5597
+  FontSize 14
+  FontStyle bold
+  AttributeFontSize 14
+}
+skinparam package {
+  Style rectangle
+  BorderColor #A6A6A6
+  FontSize 14
+}
+skinparam legend {
+  BackgroundColor White
+  BorderColor #A6A6A6
+  FontSize 14
+}
+
+' The colour of a line says what the foreign key checks.
+!$company = "#2F5597"
+!$plain = "#666666"
+!$tenant_id = "* <color:#2F5597><b>tenant_id</b></color> <<FK>>"
+
+rectangle "Platform" as PLATFORM {
+  entity platform_owners {
+    * id <<PK>>
+    --
+    * name : varchar
+    * email : varchar <<U>>
+  }
+  entity company_invitations {
+    * id <<PK>>
+    --
+    used_by_tenant_id <<FK>>
+    * code_hash : char(64) <<U>>
+    email : varchar
+    * expires_at : timestamp
+    used_at : timestamp
+  }
+  entity tenants {
+    * id <<PK>>
+    --
+    * name : varchar
+    * slug : varchar <<U>>
+    * status : varchar
+  }
+  entity roles {
+    * id <<PK>>
+    --
+    * name : varchar <<U>>
+  }
+}
+
+rectangle "Company data: every table has tenant_id" as COMPANY #F3F6FB {
+  entity users {
+    * id <<PK>>
+    $tenant_id
+    * role_id <<FK>>
+    team_id <<FK>>
+    --
+    * name : varchar
+    * email : varchar <<U>>
+    google_id : varchar <<U>>
+    --
+    unique (tenant_id, id)
+  }
+  entity teams {
+    * id <<PK>>
+    $tenant_id
+    * follow_up_id <<FK, U>>
+    --
+    * name : varchar
+    --
+    unique (tenant_id, id)
+    unique (tenant_id, name)
+  }
+  entity job_types {
+    * id <<PK>>
+    $tenant_id
+    --
+    * name : varchar
+    --
+    unique (tenant_id, id)
+    unique (tenant_id, name)
+  }
+  entity work_orders {
+    * id <<PK>>
+    $tenant_id
+    * team_id <<FK>>
+    * job_type_id <<FK>>
+    technician_id <<FK>>
+    * created_by <<FK>>
+    --
+    * number : integer
+    * status : varchar
+    * version : integer
+    * title : varchar
+    * address : varchar
+    scheduled_for : date
+    --
+    unique (tenant_id, id)
+    unique (tenant_id, number)
+  }
+  entity work_order_rounds {
+    * id <<PK>>
+    $tenant_id
+    * work_order_id <<FK>>
+    * technician_id <<FK>>
+    --
+    * number : smallint
+    notes : text
+    submitted_at : timestamp
+    abandoned_at : timestamp
+    --
+    unique (tenant_id, id)
+    unique (tenant_id, work_order_id, number)
+    unique (work_order_id) while open
+  }
+  entity work_order_photos {
+    * id <<PK>>
+    $tenant_id
+    * work_order_round_id <<FK>>
+    --
+    * path : varchar
+    * mime_type : varchar
+    * size : integer
+    --
+    unique (tenant_id, id)
+  }
+  entity work_order_events {
+    * id <<PK>>
+    $tenant_id
+    * work_order_id <<FK>>
+    * user_id <<FK>>
+    technician_id <<FK>>
+    previous_technician_id <<FK>>
+    --
+    * type : varchar
+    from_status : varchar
+    to_status : varchar
+    reason : text
+    edits : jsonb
+    * created_at : timestamp
+  }
+}
+
+tenants |o-[$plain]right-o{ company_invitations
+tenants ||-[$plain]-o{ COMPANY : tenant_id
+roles ||-[$plain]-o{ users
+' Only keeps the two groups above each other.
+tenants -[hidden]-- job_types
+
+teams |o-[$company]-|| users : follow_up_id
+teams |o-[$company]-o{ users : team_id
+teams ||-[$company]-o{ work_orders
+job_types ||-[$company]-o{ work_orders
+users ||-[$company]right-o{ work_orders : created_by
+users |o-[$company]right-o{ work_orders : technician_id
+work_orders ||-[$company]-o{ work_order_rounds
+users ||-[$company]-o{ work_order_rounds
+work_order_rounds ||-[$company]-o{ work_order_photos
+work_orders ||-[$company]--o{ work_order_events
+users ||-[$company]--o{ work_order_events : user_id
+users |o-[$company]--o{ work_order_events : technician_id,\nprevious_technician_id
+
+legend bottom left
+  A dot marks a required column. PK: primary key. FK: foreign key. U: unique. Keys are bigint.
+  <color:$plain>**Grey line**</color>: a foreign key on one column.
+  <color:$company>**Blue line**</color>: a composite foreign key that includes tenant_id, for example
+  work_orders (tenant_id, team_id) to teams (tenant_id, id).
+  PostgreSQL itself refuses a link to a row of another company.
+  Not shown: framework and passkey tables, the unused permission tables, and some columns.
+endlegend
+@enduml

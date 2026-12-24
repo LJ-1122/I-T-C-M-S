@@ -197,7 +197,7 @@ const currentYear = new Date().getFullYear();
                             :href="register()"
                             class="inline-flex h-11 items-center rounded-md border border-white/40 px-5 text-sm font-medium text-white outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring"
                         >
-                            {{ t('landing.contact.haveCode') }}
+                            {{ t('landing.contact.haveInvitation') }}
                         </Link>
                         <!-- @end-chisel-registration -->
                     </div>

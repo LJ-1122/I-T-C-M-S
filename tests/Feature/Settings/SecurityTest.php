@@ -5,6 +5,9 @@ namespace Tests\Feature\Settings;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -108,6 +111,46 @@ class SecurityTest extends TestCase
             ->assertRedirect(route('security.edit'));
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+    }
+
+    public function test_a_new_password_signs_out_the_other_devices(): void
+    {
+        $user = User::factory()->create();
+
+        // Another device still holds a session from before the password changed.
+        $this->actingAs($user)
+            ->withSession(['password_hash_web' => 'hash-of-the-old-password'])
+            ->get(route('profile.edit'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_the_device_that_changes_the_password_stays_signed_in(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get(route('profile.edit'))->assertOk();
+
+        $this->put(route('user-password.update'), [
+            'current_password' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertSessionHasNoErrors();
+
+        $this->get(route('profile.edit'))->assertOk();
+    }
+
+    public function test_production_asks_for_a_long_password_that_was_not_leaked(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response(
+            substr(strtoupper(sha1('a leaked long password')), 5).':12',
+        )]);
+        $passes = fn (string $password): bool => Validator::make(['password' => $password], ['password' => Password::default()])->passes();
+
+        $this->assertFalse($passes('Short!Pass1'));
+        $this->assertFalse($passes('a leaked long password'));
+        $this->assertTrue($passes('three quiet green ladders'));
     }
 
     public function test_correct_password_must_be_provided_to_update_password()
