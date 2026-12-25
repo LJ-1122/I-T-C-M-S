@@ -29,7 +29,9 @@ class IssueTemporaryPassword
         $password = Str::password(16, symbols: false);
 
         DB::transaction(function () use ($user, $password): void {
-            $user->forceFill([
+            // Read again and locked: save() skips a value that looks unchanged, so a Google account
+            // connected a moment ago would stay. A new user has nothing to read, and is left as is.
+            $user->refreshForUpdate()->forceFill([
                 'password' => $password,
                 'temporary_password_expires_at' => now()->addDays(self::DAYS),
                 'google_id' => null,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { FormComponentRef } from '@inertiajs/core';
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
-import { watchEffect } from 'vue';
+import { useTemplateRef, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CopyField from '@/components/CopyField.vue';
 import FormField from '@/components/FormField.vue';
@@ -26,14 +27,27 @@ watchEffect(() => {
             : t('platform.twoFactor.description'),
     });
 });
+
+const form = useTemplateRef<FormComponentRef>('form');
+
+/** The codes of one owner are limited for up to an hour, so say it in place of a bare error page. */
+function explainLimit({ status }: { status: number }) {
+    if (status === 429) {
+        form.value?.setError('code', t('platform.companies.tooManyCodes'));
+
+        return false;
+    }
+}
 </script>
 
 <template>
     <Head :title="t('platform.twoFactor.title')" />
 
     <Form
+        ref="form"
         v-bind="store.form()"
         reset-on-error
+        @http-exception="explainLimit"
         v-slot="{ errors, processing }"
         class="grid gap-6"
     >

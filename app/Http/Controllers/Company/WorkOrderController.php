@@ -24,8 +24,8 @@ class WorkOrderController extends Controller
     public function index(Request $request): Response
     {
         $user = $this->user($request);
-        $status = WorkOrderStatus::tryFrom((string) $request->string('status'));
-        $search = trim((string) $request->string('search'));
+        $status = WorkOrderStatus::tryFrom((string) $request->string('status', strict: true));
+        $search = trim((string) $request->string('search', strict: true));
         $mayCreate = $user->can('create', WorkOrder::class);
         $isReady = WorkOrderList::companyIsReady();
 

@@ -44,7 +44,7 @@ class PasskeySignInTest extends TestCase
         }
 
         foreach ($saved as [$user, $id, $key]) {
-            $this->signIn($id, $key)->assertOk();
+            $this->signIn($user, $id, $key)->assertOk();
 
             $this->assertAuthenticatedAs($user, 'web');
             $this->assertNotNull($user->passkeys()->sole()->last_used_at);
@@ -55,11 +55,19 @@ class PasskeySignInTest extends TestCase
 
     public function test_a_signature_from_another_key_is_refused(): void
     {
-        [$id] = $this->savePasskey($this->userInTenant());
+        $user = $this->userInTenant();
+        [$id, $key] = $this->savePasskey($user);
 
-        $this->signIn($id, $this->newKey())->assertUnprocessable()->assertJsonValidationErrors('credential');
-
+        $this->signIn($user, $id, $this->newKey())->assertUnprocessable()->assertJsonValidationErrors('credential');
         $this->assertGuest('web');
+
+        // The same request with the right key works, so the signature was the reason.
+        $this->signIn($user, $id, $key)->assertOk();
+    }
+
+    public function test_a_list_in_place_of_the_id_of_a_passkey_is_refused(): void
+    {
+        $this->postJson(route('passkey.login'), ['credential' => ['id' => ['x']]])->assertUnprocessable()->assertJsonValidationErrors('credential.id');
     }
 
     /**
@@ -100,7 +108,7 @@ class PasskeySignInTest extends TestCase
     /**
      * @return TestResponse<Response>
      */
-    private function signIn(string $id, OpenSSLAsymmetricKey $key): TestResponse
+    private function signIn(User $user, string $id, OpenSSLAsymmetricKey $key): TestResponse
     {
         $challenge = $this->getJson(route('passkey.login-options'))->assertOk()->json('options.challenge');
 
@@ -114,6 +122,7 @@ class PasskeySignInTest extends TestCase
                 'clientDataJSON' => $clientData,
                 'authenticatorData' => $authenticatorData,
                 'signature' => $signature,
+                'userHandle' => $user->getPasskeyUserHandle(),
             ]),
         ]);
     }

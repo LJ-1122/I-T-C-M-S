@@ -16,7 +16,7 @@ class InvitationController extends Controller
 {
     public function store(Request $request, IssueCompanyInvitation $issue): RedirectResponse
     {
-        $request->merge(['email' => Str::lower((string) $request->string('email'))]);
+        $request->merge(['email' => Str::lower((string) $request->string('email', strict: true))]);
 
         $email = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],

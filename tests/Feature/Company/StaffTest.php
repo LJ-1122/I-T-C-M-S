@@ -6,6 +6,7 @@ use App\Enums\CompanyRole;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -84,6 +85,16 @@ class StaffTest extends TestCase
             ->assertSessionHasErrors(['email' => __('messages.email_unavailable')]);
     }
 
+    public function test_a_list_in_place_of_an_email_is_refused(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->post(route('staff.store'), ['name' => 'Rami', 'email' => ['rami@example.com'], 'role' => CompanyRole::Technician->value])->assertSessionHasErrors('email');
+        $this->put(route('staff.update', $this->technician), ['name' => 'Rami', 'email' => ['rami@example.com']])->assertSessionHasErrors('email');
+
+        $this->assertSame($this->technician->email, $this->technician->fresh()?->email);
+    }
+
     public function test_a_company_admin_corrects_a_name_and_an_email(): void
     {
         $this->actingAs($this->admin)
@@ -110,6 +121,23 @@ class StaffTest extends TestCase
         $this->assertSame(0, $technician->passkeys()->count());
         $this->assertNull($technician->google_id);
         $this->assertTrue($technician->temporary_password_expires_at?->isFuture());
+    }
+
+    public function test_a_google_account_connected_at_the_same_moment_is_removed(): void
+    {
+        $connected = false;
+        User::retrieved(function (User $user) use (&$connected): void {
+            // Right after the request has read the account.
+            if (! $connected && $user->is($this->technician)) {
+                $connected = DB::table('users')->where('id', $user->id)->update(['google_id' => '110169484474386276334']) === 1;
+            }
+        });
+
+        $this->actingAs($this->admin)->post(route('staff.reset-password', $this->technician))->assertRedirect(route('staff.index'));
+
+        $this->assertTrue($connected);
+        $this->assertNull($this->technician->refresh()->google_id);
+        $this->assertFalse(Hash::check('password', $this->technician->password));
     }
 
     public function test_an_admin_account_cannot_be_changed_or_reset_here(): void

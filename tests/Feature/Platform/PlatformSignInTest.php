@@ -170,6 +170,57 @@ class PlatformSignInTest extends TestCase
         $this->assertGuest('platform');
     }
 
+    public function test_the_codes_of_one_owner_are_limited_per_hour_across_both_pages(): void
+    {
+        $owner = PlatformOwner::factory()->withTwoFactor()->create();
+        $company = User::factory()->withRole(CompanyRole::CompanyAdmin)->create()->tenant_id;
+        $this->signIn($owner);
+
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+            $this->tryCodeFrom("203.0.113.{$attempt}", '000000')->assertSessionHasErrors('code');
+            $this->travel(20)->seconds();
+        }
+
+        $this->actingAs($owner, 'platform');
+
+        for ($attempt = 11; $attempt <= 20; $attempt++) {
+            $this->post(route('platform.companies.admin-password', $company), ['code' => '000000'])->assertSessionHasErrors('code');
+            $this->travel(20)->seconds();
+        }
+
+        $this->post(route('platform.companies.admin-password', $company), ['code' => $this->codeFor($owner)])->assertTooManyRequests();
+        $this->tryCodeFrom('203.0.113.99', $this->codeFor($owner))->assertTooManyRequests();
+
+        // Another owner, in their own browser.
+        $other = PlatformOwner::factory()->withTwoFactor()->create();
+        $this->flushSession();
+        $this->actingAs($other, 'platform')->post(route('platform.companies.admin-password', $company), ['code' => $this->codeFor($other)])->assertSessionHasNoErrors()->assertRedirect(route('platform.dashboard'));
+
+        $this->travel(1)->hours();
+        $this->flushSession();
+        $this->actingAs($owner, 'platform')->post(route('platform.companies.admin-password', $company), ['code' => $this->codeFor($owner)])->assertSessionHasNoErrors()->assertRedirect(route('platform.dashboard'));
+    }
+
+    public function test_a_sign_in_started_with_an_old_password_does_not_use_up_the_tries_of_the_owner(): void
+    {
+        $owner = PlatformOwner::factory()->withTwoFactor()->create();
+        $this->signIn($owner);
+        $owner->forceFill(['password' => 'another-password'])->save();
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->tryCodeFrom("203.0.113.{$attempt}", '000000')->assertRedirect(route('platform.login'));
+        }
+
+        $this->flushSession();
+        $this->signIn($owner, 'another-password');
+        $this->post(route('platform.two-factor.store'), ['code' => $this->codeFor($owner)])->assertRedirect(route('platform.dashboard'));
+    }
+
+    public function test_the_sign_in_page_clears_the_pages_of_the_previous_account(): void
+    {
+        $this->get(route('platform.login'))->assertInertia(fn (Assert $page) => $this->assertTrue($page->toArray()['clearHistory'] ?? false));
+    }
+
     public function test_a_code_works_only_once(): void
     {
         $owner = PlatformOwner::factory()->withTwoFactor()->create();
@@ -202,7 +253,7 @@ class PlatformSignInTest extends TestCase
     {
         $owner = PlatformOwner::factory()->withTwoFactor()->create();
 
-        $this->actingAs($owner, 'platform')->post(route('platform.logout'))->assertRedirect(route('platform.login'));
+        $this->actingAs($owner, 'platform')->post(route('platform.logout'))->assertRedirect(route('platform.login'))->assertSessionHas('inertia.clear_history', true);
 
         $this->assertGuest('platform');
         $this->get(route('platform.login'))->assertInertia(fn (Assert $page) => $this->assertTrue($page->toArray()['clearHistory']));

@@ -22,7 +22,7 @@ class SaveStaffRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => Str::lower((string) $this->string('email'))]);
+        $this->merge(['email' => Str::lower((string) $this->string('email', strict: true))]);
     }
 
     /**

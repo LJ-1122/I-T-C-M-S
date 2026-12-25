@@ -67,11 +67,17 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'canUseGoogle' => GoogleController::isAvailable(),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request) {
+            // A session can also end without signing out, such as after a new password on another
+            // device. The Back button must not show the pages of that account.
+            Inertia::clearHistory();
+
+            return Inertia::render('auth/Login', [
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                'canUseGoogle' => GoogleController::isAvailable(),
+                'status' => $request->session()->get('status'),
+            ]);
+        });
 
         Fortify::resetPasswordView($this->resetPasswordPage(...));
 
@@ -159,19 +165,31 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('google', fn (Request $request): Limit => Limit::perMinute(30)->by((string) $request->ip()));
 
-        // The owner's password and code share one limit. The second one counts the codes
-        // tried for one owner, from any address.
-        RateLimiter::for('platform', function (Request $request): array {
-            $pending = $request->session()->get(SessionController::PENDING_OWNER.'.id');
+        // The owner's password and code share this limit.
+        RateLimiter::for('platform', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
+
+        // The codes tried for one owner, from any address and on every page that asks for one.
+        RateLimiter::for('owner-code', function (Request $request): array {
+            $owner = $request->routeIs('platform.two-factor.store')
+                ? $request->session()->get(SessionController::PENDING_OWNER)
+                : $request->user('platform')?->only(['id', 'password']);
+
+            if ($owner === null) {
+                return [];
+            }
+
+            // With the password's hash, so that a sign-in started with an old password cannot
+            // use up the tries of the owner.
+            $key = "{$owner['id']}|{$owner['password']}";
 
             return [
-                Limit::perMinute(5)->by((string) $request->ip()),
-                ...($pending !== null && $request->routeIs('platform.two-factor.store') ? [Limit::perMinute(5)->by("owner:{$pending}")] : []),
+                Limit::perMinute(5)->by("minute:{$key}"),
+                Limit::perHour(20)->by("hour:{$key}"),
             ];
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower((string) $request->string(Fortify::username(), strict: true)).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
@@ -179,7 +197,7 @@ class FortifyServiceProvider extends ServiceProvider
         /* @chisel-passkeys */
         RateLimiter::for('passkeys', function (Request $request) {
             return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
+                ((string) $request->string('credential.id', strict: true) ?: $request->session()->getId()).'|'.$request->ip(),
             );
         });
         /* @end-chisel-passkeys */

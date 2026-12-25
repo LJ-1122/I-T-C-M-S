@@ -130,6 +130,15 @@ class PlatformInvitationsTest extends TestCase
         $this->assertSame(0, CompanyInvitation::count());
     }
 
+    public function test_a_list_in_place_of_an_email_is_refused(): void
+    {
+        $this->actingAs($this->owner, 'platform')
+            ->post(route('platform.invitations.store'), ['email' => ['admin@horizon.test']])
+            ->assertSessionHasErrors('email');
+
+        $this->assertSame(0, CompanyInvitation::count());
+    }
+
     public function test_a_company_admin_cannot_create_or_stop_a_link(): void
     {
         [$invitation] = app(IssueCompanyInvitation::class)->handle('admin@horizon.test', 'Laith');
