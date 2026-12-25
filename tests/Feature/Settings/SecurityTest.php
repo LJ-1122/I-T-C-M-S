@@ -170,4 +170,17 @@ class SecurityTest extends TestCase
             ->assertSessionHasErrors('current_password')
             ->assertRedirect(route('security.edit'));
     }
+
+    public function test_a_list_in_place_of_the_current_password_is_refused(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->put(route('user-password.update'), [
+            'current_password' => ['password'],
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertSessionHasErrors('current_password');
+
+        $this->assertTrue(Hash::check('password', $user->refresh()->password));
+    }
 }

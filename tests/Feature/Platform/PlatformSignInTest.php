@@ -253,7 +253,7 @@ class PlatformSignInTest extends TestCase
     {
         $owner = PlatformOwner::factory()->withTwoFactor()->create();
 
-        $this->actingAs($owner, 'platform')->post(route('platform.logout'))->assertRedirect(route('platform.login'));
+        $this->actingAs($owner, 'platform')->post(route('platform.logout'))->assertRedirect(route('platform.login'))->assertSessionHas('inertia.clear_history', true);
 
         $this->assertGuest('platform');
         $this->get(route('platform.login'))->assertInertia(fn (Assert $page) => $this->assertTrue($page->toArray()['clearHistory']));

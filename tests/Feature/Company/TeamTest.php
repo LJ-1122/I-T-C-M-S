@@ -142,6 +142,24 @@ class TeamTest extends TestCase
         $this->assertSame($other->id, $this->technician->refresh()->team_id);
     }
 
+    public function test_a_technician_who_joins_at_the_same_moment_is_not_removed(): void
+    {
+        $free = $this->technicianIn(null);
+        $joined = false;
+        DB::listen(function (QueryExecuted $query) use ($free, &$joined): void {
+            // Another Company Admin adds them after this one has read who is moving.
+            if (! $joined && str_ends_with($query->sql, 'for update')) {
+                $joined = DB::table('users')->where('id', $free->id)->update(['team_id' => $this->team->id]) === 1;
+            }
+        });
+
+        $this->save(['name' => $this->team->name, 'follow_up_id' => $this->followUp->id], $this->team)->assertSessionHasNoErrors();
+
+        $this->assertTrue($joined);
+        $this->assertSame($this->team->id, $free->refresh()->team_id);
+        $this->assertNull($this->technician->refresh()->team_id);
+    }
+
     public function test_the_refusal_lists_what_to_reassign_and_what_to_review(): void
     {
         $assigned = $this->workOrder(WorkOrderStatus::Assigned);

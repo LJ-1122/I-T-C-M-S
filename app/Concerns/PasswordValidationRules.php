@@ -24,6 +24,7 @@ trait PasswordValidationRules
      */
     protected function currentPasswordRules(): array
     {
-        return ['required', 'string', 'current_password'];
+        // The last rule can only compare text, so it must not run after the others refuse the value.
+        return ['bail', 'required', 'string', 'current_password'];
     }
 }
