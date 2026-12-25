@@ -13,7 +13,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * A person who runs TickLink. An owner belongs to no company, signs in with
- * the `platform` guard, and never sees the data inside a company.
+ * the `platform` guard, and sees only totals of a company. A new password for
+ * a Company Admin would open its data, so it needs a fresh code and is logged.
  *
  * @property int $id
  * @property string $name

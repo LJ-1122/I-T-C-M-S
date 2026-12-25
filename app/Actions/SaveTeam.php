@@ -24,19 +24,27 @@ class SaveTeam
         DB::transaction(function () use ($team, $technicianIds): void {
             $team->save();
 
-            // Locked, so that nobody assigns work to them while they move.
+            // Locked, so that nobody assigns work to them or moves them until this is saved. In one
+            // order, so that two teams saved at once never wait for each other forever.
             $moving = User::query()
                 ->inCurrentTenant()
                 ->where(fn ($query) => $query
                     ->where(fn ($leaving) => $leaving->where('team_id', $team->id)->whereKeyNot($technicianIds))
-                    ->orWhere(fn ($joining) => $joining->whereKey($technicianIds)->whereNotNull('team_id')->where('team_id', '!=', $team->id)))
+                    ->orWhere(fn ($joining) => $joining
+                        ->whereKey($technicianIds)
+                        ->where(fn ($from) => $from->whereNull('team_id')->orWhere('team_id', '!=', $team->id))))
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get();
 
             $this->refuseIfTheyHaveWork($moving);
 
-            User::query()->inCurrentTenant()->where('team_id', $team->id)->whereKeyNot($technicianIds)->update(['team_id' => null]);
-            User::query()->inCurrentTenant()->whereKey($technicianIds)->update(['team_id' => $team->id]);
+            // Only the people locked above. Somebody who stays is left alone, because another
+            // Company Admin may be moving them to another team right now.
+            [$leaving, $joining] = $moving->partition(fn (User $technician): bool => $technician->team_id === $team->id);
+
+            User::query()->inCurrentTenant()->whereKey($leaving->pluck('id'))->update(['team_id' => null]);
+            User::query()->inCurrentTenant()->whereKey($joining->pluck('id'))->update(['team_id' => $team->id]);
         });
     }
 

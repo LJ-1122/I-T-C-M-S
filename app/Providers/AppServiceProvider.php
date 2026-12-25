@@ -6,6 +6,7 @@ use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,6 +28,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRouteIds();
+    }
+
+    /**
+     * An id in an address that is not a number, or is too big for the database,
+     * is not found. Without this, PostgreSQL refuses the query with an error.
+     */
+    private function configureRouteIds(): void
+    {
+        foreach (['invitation', 'job_type', 'photo', 'staff', 'team', 'tenant', 'work_order'] as $parameter) {
+            Route::pattern($parameter, '[0-9]{1,18}');
+        }
     }
 
     /**

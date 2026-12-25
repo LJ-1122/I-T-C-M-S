@@ -9,6 +9,8 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\WorkOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Route as RegisteredRoute;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -187,6 +189,39 @@ class WorkOrderAccessTest extends TestCase
         $finds(['search' => "#{$mine->number}"], 1);
         $finds(['search' => 'nothing like this'], 0);
         $finds(['status' => 'not-a-status'], 2);
+    }
+
+    public function test_a_list_in_place_of_a_search_is_ignored(): void
+    {
+        $this->workOrder();
+
+        $this->actingAs($this->followUp->fresh())
+            ->get(route('work-orders.index', ['search' => ['router'], 'status' => ['approved']]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('workOrders.data', 1)->where('filters', ['status' => null, 'search' => '']));
+    }
+
+    /**
+     * Every address of the app with an id in it, so that a new one is tested as well.
+     */
+    public function test_an_id_of_the_wrong_kind_is_not_found(): void
+    {
+        $routes = array_filter(
+            Route::getRoutes()->getRoutes(),
+            fn (RegisteredRoute $route): bool => $route->parameterNames() !== [] && str_starts_with($route->getActionName(), 'App\\'),
+        );
+        $this->assertNotEmpty($routes);
+
+        foreach ([$this->admin, $this->followUp, $this->technician] as $user) {
+            foreach ($routes as $route) {
+                foreach (['abc', '1a', '-1', '99999999999999999999'] as $id) {
+                    $method = $route->methods()[0];
+                    $address = (string) preg_replace('/\{\w+\}/', $id, $route->uri());
+
+                    $this->assertSame(404, $this->actingAs($user)->call($method, $address)->status(), "{$method} {$address}");
+                }
+            }
+        }
     }
 
     public function test_the_page_gives_the_history_only_to_those_who_manage(): void

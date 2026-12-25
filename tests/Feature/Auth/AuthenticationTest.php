@@ -94,6 +94,27 @@ class AuthenticationTest extends TestCase
         $response->assertTooManyRequests();
     }
 
+    public function test_a_list_in_place_of_an_email_is_refused(): void
+    {
+        $this->post(route('login.store'), ['email' => ['admin@example.com'], 'password' => 'password'])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_the_sign_in_page_clears_the_pages_of_the_previous_account(): void
+    {
+        $user = User::factory()->withRole(CompanyRole::CompanyAdmin)->create();
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
+        $this->get(route('dashboard.company-admin'))->assertOk();
+
+        // The password changes on another device, so this session ends without signing out.
+        $user->forceFill(['password' => 'another-password'])->save();
+        auth()->forgetGuards();
+        $this->get(route('dashboard.company-admin'))->assertRedirect(route('login'));
+
+        $this->get(route('login'))->assertInertia(fn (Assert $page) => $this->assertTrue($page->toArray()['clearHistory'] ?? false));
+    }
+
     public function test_signing_out_makes_the_browser_forget_the_pages_that_were_open(): void
     {
         $user = User::factory()->withRole(CompanyRole::CompanyAdmin)->create();

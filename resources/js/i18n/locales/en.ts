@@ -411,10 +411,11 @@ const en = {
             newPassword: 'New password',
             newPasswordFor: 'New password for the Company Admin of {company}',
             newPasswordDescription:
-                'The Company Admin of {company} gets a temporary password for 3 days, shown only once. They are signed out everywhere, and their two-step sign-in, passkeys and Google connection are removed. It opens all the data of the company, so make sure that it is really them who asks.',
+                'The Company Admin of {company} gets a temporary password for 3 days, shown only once. They are signed out everywhere, and their two-step sign-in, passkeys and Google connection are removed. This password opens all the data of the company, so make sure that the Company Admin is really the one asking.',
             codeHint:
                 'From your authenticator app. If you have just used a code, wait for the next one.',
-            tooManyCodes: 'Too many tries. Wait a minute, then try again.',
+            tooManyCodes:
+                'Too many tries. Wait a while, then try again. It can take up to an hour.',
         },
     },
     staff: {

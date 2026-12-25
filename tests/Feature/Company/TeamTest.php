@@ -6,6 +6,7 @@ use App\Enums\CompanyRole;
 use App\Enums\WorkOrderStatus;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -98,6 +99,47 @@ class TeamTest extends TestCase
 
         $this->assertStringContainsString("#{$workOrder->number}", session('errors')->first('technician_ids'));
         $this->assertSame($this->team->id, $this->technician->refresh()->team_id);
+    }
+
+    /**
+     * Assigning work locks the technician too, so the two wait for each other.
+     */
+    public function test_a_technician_without_a_team_is_locked_while_they_join(): void
+    {
+        [$first, $second] = [$this->technicianIn(null), $this->technicianIn(null)];
+        $isLocking = false;
+        $locked = [];
+        // Always in one order, or two teams saved at once could wait for each other forever.
+        DB::listen(function (QueryExecuted $query) use (&$isLocking): void {
+            $isLocking = str_ends_with($query->sql, 'order by "id" asc for update');
+        });
+        User::retrieved(function (User $user) use (&$isLocking, &$locked): void {
+            if ($isLocking) {
+                $locked[] = $user->id;
+            }
+        });
+
+        $this->save(['name' => $this->team->name, 'follow_up_id' => $this->followUp->id, 'technician_ids' => [$second->id, $this->technician->id, $first->id]], $this->team)->assertSessionHasNoErrors();
+
+        $this->assertSame([$first->id, $second->id], $locked);
+        $this->assertSame(3, User::query()->where('team_id', $this->team->id)->count());
+    }
+
+    public function test_a_technician_who_is_moved_at_the_same_moment_is_not_brought_back(): void
+    {
+        $other = $this->otherTeam();
+        $moved = false;
+        DB::listen(function (QueryExecuted $query) use ($other, &$moved): void {
+            // Another Company Admin saves the other team after this one has read who is moving.
+            if (! $moved && str_ends_with($query->sql, 'for update')) {
+                $moved = DB::table('users')->where('id', $this->technician->id)->update(['team_id' => $other->id]) === 1;
+            }
+        });
+
+        $this->save(['name' => 'New name', 'follow_up_id' => $this->followUp->id, 'technician_ids' => [$this->technician->id]], $this->team)->assertSessionHasNoErrors();
+
+        $this->assertTrue($moved);
+        $this->assertSame($other->id, $this->technician->refresh()->team_id);
     }
 
     public function test_the_refusal_lists_what_to_reassign_and_what_to_review(): void

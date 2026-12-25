@@ -24,9 +24,15 @@ class SessionController extends Controller
         // The panel's address must not open for a company user who signs in later in this browser.
         $request->session()->forget('url.intended');
 
-        return Auth::guard('platform')->check()
-            ? to_route('platform.dashboard')
-            : Inertia::render('platform/Login');
+        if (Auth::guard('platform')->check()) {
+            return to_route('platform.dashboard');
+        }
+
+        // A session can also end without signing out, such as after a new password. The Back
+        // button must not show the pages of that owner.
+        Inertia::clearHistory();
+
+        return Inertia::render('platform/Login');
     }
 
     /**

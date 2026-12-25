@@ -14,7 +14,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Where a user replaces the temporary password from their Company Admin.
+ * Where a user replaces a temporary password: the one that staff get from their
+ * Company Admin, or a Company Admin from the platform owner.
  */
 class TemporaryPasswordController extends Controller
 {
