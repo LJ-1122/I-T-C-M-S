@@ -597,6 +597,12 @@ const en = {
         eyebrow: 'Your company',
         title: 'Dashboard',
         subtitle: 'The work of all your teams.',
+        hello: 'Hello, {name}',
+        summary:
+            '{new} new work orders need a technician, and {submitted} are waiting for review.',
+        assignNow: 'Assign work orders',
+        overview: 'Work orders overview',
+        overviewTotal: '{count} in total',
         setup: {
             title: 'Get your company ready',
             description: 'Four steps, in this order.',
@@ -631,6 +637,19 @@ const en = {
         noTeamTitle: 'You do not lead a team yet',
         noTeamDescription:
             'Ask your Company Admin to add you to a team. Its work orders will appear here.',
+        summaryLead: 'Waiting for you:',
+        summaryReview: '{count} to review',
+        summaryAssign: '{count} need a technician',
+        summaryEmpty: 'Nothing is waiting for you right now.',
+        openQueue: 'Open review queue',
+        teamStatus: 'Team status',
+        teamTotal: '{count} work orders',
+        table: {
+            technician: 'Technician',
+            status: 'Status',
+            review: 'Review',
+            assign: 'Assign',
+        },
     },
     technicianDashboard: {
         metaTitle: 'My work',
@@ -644,6 +663,13 @@ const en = {
         emptyTitle: 'No work for you now',
         emptyDescription:
             'New work orders appear here when they are assigned to you.',
+        summaryLead: 'Your work now:',
+        summaryReturned: '{count} to fix',
+        summaryInProgress: '{count} in progress',
+        summaryAssigned: '{count} to start',
+        summaryEmpty: 'Nothing is waiting for you right now.',
+        fixHint:
+            'These came back from the office. Open one to read the reason, fix it and send it again.',
     },
 };
 
