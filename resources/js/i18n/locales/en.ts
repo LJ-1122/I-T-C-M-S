@@ -432,6 +432,10 @@ const en = {
         emailHint: 'They sign in with this email.',
         role: 'Role',
         noTeam: 'No team',
+        followUpNoTeam: 'No team: sees no work orders',
+        followUpHint:
+            'A Follow-up sees only the work orders of the team they lead. After you save, open Teams and choose them as the Follow-up of a team.',
+        openTeams: 'Open Teams',
         temporaryPassword: 'Temporary password',
         passwordReady:
             'The temporary password of {name} is ready. Copy it now: it is shown only once, and works for 3 days.',

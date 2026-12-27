@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
-import { KeyRound, Pencil, UserPlus, Users } from '@lucide/vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { CircleAlert, KeyRound, Pencil, UserPlus, Users } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppDialogContent from '@/components/AppDialogContent.vue';
@@ -16,6 +16,7 @@ import { Dialog, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { resetPassword, store, update } from '@/routes/staff';
+import { index as teamsPage } from '@/routes/teams';
 import type { CompanyRole } from '@/types';
 
 type Person = {
@@ -133,6 +134,21 @@ function reset() {
                                 >
                                     {{ t(`staff.password.${person.password}`) }}
                                 </Badge>
+                                <!-- A Follow-up without a team sees no work orders -->
+                                <Badge
+                                    v-if="
+                                        person.role === 'follow_up' &&
+                                        !person.team
+                                    "
+                                    variant="destructive"
+                                    as-child
+                                    data-test="follow-up-without-team"
+                                >
+                                    <Link :href="teamsPage()">
+                                        <CircleAlert aria-hidden="true" />
+                                        {{ t('staff.followUpNoTeam') }}
+                                    </Link>
+                                </Badge>
                             </p>
                             <p
                                 class="flex flex-wrap gap-x-3 text-sm text-muted-foreground"
@@ -234,6 +250,26 @@ function reset() {
                                 :options="teams"
                             />
                         </FormField>
+                        <!-- A Follow-up is linked to a team from the Teams page -->
+                        <div
+                            v-if="form.role === 'follow_up'"
+                            class="flex gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-100"
+                            data-test="follow-up-team-hint"
+                        >
+                            <CircleAlert
+                                class="mt-0.5 size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <p>
+                                {{ t('staff.followUpHint') }}
+                                <Link
+                                    :href="teamsPage()"
+                                    class="font-medium underline underline-offset-4"
+                                >
+                                    {{ t('staff.openTeams') }}
+                                </Link>
+                            </p>
+                        </div>
                     </template>
                     <DialogFooter>
                         <Button
