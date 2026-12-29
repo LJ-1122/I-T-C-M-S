@@ -134,9 +134,7 @@ const cards = [
                         <span class="block text-sm text-muted-foreground">
                             {{ t(`workOrders.status.${card.status}`) }}
                         </span>
-                        <span
-                            class="block text-2xl font-semibold tabular-nums"
-                        >
+                        <span class="block text-2xl font-semibold tabular-nums">
                             {{ counts[card.status] }}
                         </span>
                     </span>
