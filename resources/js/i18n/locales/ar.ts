@@ -415,6 +415,10 @@ const ar: MessageSchema = {
         emailHint: 'يسجّل الدخول بهذا البريد.',
         role: 'الدور',
         noTeam: 'بدون فريق',
+        followUpNoTeam: 'بدون فريق: لا يرى أي أمر عمل',
+        followUpHint:
+            'موظف المتابعة يرى فقط أوامر عمل الفريق المسؤول عنه. بعد الحفظ، افتح صفحة الفرق واختره موظف متابعة لفريق.',
+        openTeams: 'افتح الفرق',
         temporaryPassword: 'كلمة المرور المؤقتة',
         passwordReady:
             'كلمة المرور المؤقتة لـ {name} جاهزة. انسخها الآن، فهي تظهر مرة واحدة فقط وتعمل 3 أيام.',
@@ -571,6 +575,12 @@ const ar: MessageSchema = {
         eyebrow: 'شركتك',
         title: 'لوحة التحكم',
         subtitle: 'عمل كل فرقك في مكان واحد.',
+        hello: 'أهلًا، {name}',
+        summary:
+            '{new} أوامر عمل جديدة تحتاج فنيًا، و{submitted} بانتظار المراجعة.',
+        assignNow: 'تعيين أوامر العمل',
+        overview: 'نظرة على أوامر العمل',
+        overviewTotal: 'المجموع {count}',
         setup: {
             title: 'جهّز شركتك',
             description: 'أربع خطوات بهذا الترتيب.',
@@ -604,6 +614,19 @@ const ar: MessageSchema = {
         noTeamTitle: 'لا تقود فريقًا بعد',
         noTeamDescription:
             'اطلب من مدير شركتك إضافتك إلى فريق، وستظهر أوامر عمله هنا.',
+        summaryLead: 'بانتظارك:',
+        summaryReview: '{count} للمراجعة',
+        summaryAssign: '{count} تحتاج فنيًا',
+        summaryEmpty: 'لا يوجد شيء بانتظارك الآن.',
+        openQueue: 'افتح قائمة المراجعة',
+        teamStatus: 'حالة الفريق',
+        teamTotal: '{count} أوامر عمل',
+        table: {
+            technician: 'الفني',
+            status: 'الحالة',
+            review: 'مراجعة',
+            assign: 'تعيين',
+        },
     },
     technicianDashboard: {
         metaTitle: 'عملي',
@@ -615,6 +638,13 @@ const ar: MessageSchema = {
         assigned: 'التالي',
         emptyTitle: 'لا يوجد عمل لك الآن',
         emptyDescription: 'تظهر هنا أوامر العمل الجديدة عند إسنادها إليك.',
+        summaryLead: 'عملك الآن:',
+        summaryReturned: '{count} لتصححها',
+        summaryInProgress: '{count} قيد التنفيذ',
+        summaryAssigned: '{count} لتبدأها',
+        summaryEmpty: 'لا يوجد شيء بانتظارك الآن.',
+        fixHint:
+            'هذه رجعت من المكتب. افتح أمر العمل لتقرأ السبب، صححه وأرسله مرة أخرى.',
     },
 };
 
